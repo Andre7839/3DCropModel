@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" class="lock-on"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Phytomer 3D crop model</title>
-<meta name="claude:search" content="Interactive 3D crop growth model, opened with an access code. Grows tomato, maize, soybean, sunflower, sorghum, castor, safflower or wheat organ by organ through a season, traces sunlight through the canopy and computes leaf photosynthesis, transpiration and temperature. Colour leaves by any variable, tap a leaf to inspect it, set the field size in metres, change spacing, irrigation, nitrogen, CO2 or climate, and compare runs. A functional-structural plant model, virtual crop or digital twin.">
+<meta name="claude:search" content="Interactive 3D crop growth model, opened with an access code. Grows tomato, maize, soybean, sunflower, sorghum, castor, safflower, wheat or an almond orchard of any age organ by organ through a season, traces sunlight through the canopy and computes leaf photosynthesis, transpiration and temperature. Colour leaves by any variable, tap a leaf to inspect it, set the field size in metres, edit plant parameters, irrigation system and nitrogen, calibrate and validate with measured data, import and export parameter files, change spacing, irrigation, nitrogen, CO2 or climate, and compare runs. A functional-structural plant model, virtual crop or digital twin.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#15190f);--ink:light-dark(#1b2413,#eaf0df);--mut:light-dark(#59654c,#a7b397);--line:light-dark(#d9e0cd,#343c29);--field:light-dark(#f1f5e8,#20261a);--grn:light-dark(#2c6e2f,#86c46a);--red:light-dark(#c23b1e,#ff8a66);--blu:light-dark(#1f63a6,#7db8f0);--btn:light-dark(#2c6e2f,#86c46a);--btnink:light-dark(#fff,#10160a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -17,37 +17,45 @@ input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--grn)}
 #view{position:relative;overflow:hidden;min-height:0}#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab}
 #head{position:absolute;left:16px;top:14px;color:#13200b;pointer-events:none;text-shadow:0 0 12px #ffffffb0}#head small{display:block;font-size:13px;margin-top:3px}
 #view.night #head{color:#fff;text-shadow:0 0 10px #000}
-#msg{position:absolute;left:16px;right:16px;bottom:14px;font-size:14px;color:#fff;background:#1b2413d9;border-radius:8px;padding:8px 12px;width:fit-content;max-width:calc(100% - 32px)}#msg:empty{display:none}
-#leg{position:absolute;right:16px;top:14px;width:190px;background:#1b2413d9;color:#fff;border-radius:8px;padding:8px 10px;font-size:13px}#leg[hidden]{display:none}#leg i{display:block;height:10px;border-radius:3px;margin:5px 0 3px}#leg div{display:flex;justify-content:space-between}
+#msg{position:absolute;left:16px;right:110px;bottom:14px;font-size:14px;color:#fff;background:#1b2413d9;border-radius:8px;padding:8px 12px;width:fit-content;max-width:calc(100% - 32px)}#msg:empty{display:none}
+#fitv{position:absolute;right:16px;bottom:14px;background:#1b2413d9;color:#fff;border:0;font-size:14px;padding:6px 12px}#leg{position:absolute;right:16px;top:14px;width:190px;background:#1b2413d9;color:#fff;border-radius:8px;padding:8px 10px;font-size:13px}#leg[hidden]{display:none}#leg i{display:block;height:10px;border-radius:3px;margin:5px 0 3px}#leg div{display:flex;justify-content:space-between}
 #time{background:var(--bg);padding:8px 16px 10px;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) 170px 120px;gap:6px 16px;align-items:end;border-top:1px solid var(--line)}
-label{display:block;font-size:14px;color:var(--mut)}label b{color:var(--ink);font-weight:600}
+label{display:block;font-size:14px;color:var(--mut)}label b{color:var(--ink);font-weight:600}#dl,#hl{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #panel{display:grid;grid-template-rows:auto auto minmax(0,1fr);min-height:0;border-left:1px solid var(--line)}
 #kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 10px;padding:12px 16px 10px;background:var(--field)}#kpi div{font-size:13px;color:var(--mut);line-height:1.25}#kpi b{display:block;font-size:20px;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
 #tabs{display:flex;border-bottom:1px solid var(--line);overflow-x:auto;padding:0 8px}#tabs button{border:0;border-radius:0;background:none;padding:8px 11px;color:var(--mut);border-bottom:3px solid transparent;flex:1 0 auto}#tabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--grn)}
 #body{overflow-y:auto;padding:16px;min-height:0}section[hidden]{display:none}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin-bottom:14px}.one{margin-bottom:12px}.row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+.two{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:12px 16px;margin-bottom:14px}.one{margin-bottom:12px}.row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
 figure{margin:0 0 18px}figcaption{font-size:14px;color:var(--mut);margin-bottom:2px}figcaption strong{color:var(--ink);display:block;font-size:15px}figcaption i{display:inline-block;width:14px;height:0;border-top:3px solid;margin:0 5px 3px 0;vertical-align:middle}figcaption span{margin-right:12px;white-space:nowrap}
 svg{display:block;width:100%;height:130px;overflow:visible;touch-action:pan-y}svg text{font-size:13px;fill:var(--mut)}
 table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:16px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}td:first-child,th:first-child{text-align:left}th{font-weight:600}
 .note{font-size:14px;color:var(--mut)}a{color:var(--blu)}ul{margin:0 0 14px;padding-left:20px}li{margin-bottom:6px}input[type=file]{font-size:14px;width:100%}
+textarea{width:100%;font:15px/1.4 ui-monospace,Menlo,Consolas,monospace;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0}h3{font-size:16px;margin:18px 0 6px}h3:first-child{margin-top:0}button.wide{width:100%}button:disabled{opacity:.5;cursor:default}
+dialog{border:0;padding:0;color:var(--ink);background:var(--bg);width:min(760px,96vw);height:min(860px,94vh);height:min(860px,94dvh);border-radius:14px;box-shadow:0 20px 70px #0007}dialog[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}dialog::backdrop{background:#0b1206b3}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 8px}.dh h2{font-size:20px;margin:0}.dt{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);padding:0 8px}.dt button{border:0;border-radius:0;background:none;color:var(--mut);border-bottom:3px solid transparent;padding:8px 11px;flex:1 0 auto}.dt button[aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--grn)}.db{overflow-y:auto;padding:16px}.df{display:flex;gap:8px 10px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-top:1px solid var(--line)}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) 104px 92px;gap:4px 10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:15px}.pr small{display:block;color:var(--mut);font-size:13px}.pr .def{font-size:13px;color:var(--mut);min-height:36px;padding:4px 6px;border:0;background:none;text-align:left}.pr.ch .def{color:var(--blu);text-decoration:underline}.pr.ch label{color:var(--ink);font-weight:600}.pr label{font-size:15px;color:var(--ink)}
+.na{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr)) 44px;gap:8px;align-items:end;margin-bottom:10px}.na button{padding:0}.ck{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 14px;margin-bottom:10px}.ck label{display:flex;gap:8px;align-items:center;min-height:38px;color:var(--ink);font-size:15px}.ck input{width:20px;height:20px;accent-color:var(--grn);flex:none}.slot{border-top:1px solid var(--line);padding:12px 0}.slot b{display:block}
+@media(max-width:820px){dialog{width:100vw;max-width:100vw;height:100vh;height:100dvh;max-height:none;border-radius:0;margin:0}.na{grid-template-columns:repeat(3,minmax(0,1fr)) 44px}.na label:first-child{grid-column:1/-1}.pr{grid-template-columns:minmax(0,1fr) 92px 78px}}
 @media(max-width:1100px){#time{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}#time .sel{grid-row:2}#time .sel:nth-last-child(2){grid-column:1/3}}
 @media(max-width:820px){html,body{height:auto}#app{display:block;height:auto}#stage{height:60vh;height:60svh;position:sticky;top:0;z-index:2}#panel{display:block;border:0;position:relative}#tabs{background:var(--bg)}#body{overflow:visible;min-height:60vh}
- #time{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:2px 12px;padding:6px 16px 8px}#leg{width:150px;top:auto;bottom:10px;right:10px}#msg{bottom:auto;top:62px}#kpi b{font-size:18px}}
+ #time{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:2px 12px;padding:6px 16px 8px}#leg{width:150px;top:auto;bottom:10px;right:10px}#msg{bottom:auto;top:62px}#fitv{right:auto;left:10px;bottom:10px}#kpi b{font-size:18px}#dl,#hl{white-space:normal;height:3em;display:flex;align-items:flex-end;flex-wrap:wrap;align-content:flex-end;column-gap:4px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <div id="app">
 <div id="stage"><div id="view"><canvas id="gl" aria-label="3D view of the growing crop. Drag to orbit, pinch or scroll to zoom, tap a leaf to inspect it."></canvas>
 <div id="head"><h1>Phytomer 3D</h1><small id="sub">Developed by UCD Advanced Irrigation Lab</small></div>
-<div id="leg" hidden><span id="legn"></span><i id="legb"></i><div><span id="lo"></span><span id="hi"></span></div></div><div id="msg" role="status">Preparing the canopy…</div></div>
+<div id="leg" hidden><span id="legn"></span><i id="legb"></i><div><span id="lo"></span><span id="hi"></span></div></div><button id="fitv">Fit view</button><div id="msg" role="status">Preparing the canopy…</div></div>
 <div id="time"><button id="play" class="pri" aria-label="Play or pause the season">Play</button>
 <label><span id="dl">Day</span><input type="range" id="day" min="0" max="10" value="0"></label>
 <label><span id="hl">Solar time</span><input type="range" id="hour" min="0" max="15" value="5"></label>
 <label class="sel">Colour leaves by<select id="mode"><option value="0">Natural</option><option value="Q">Absorbed PAR</option><option value="A">Net photosynthesis</option><option value="E">Transpiration</option><option value="T">Leaf temperature</option><option value="g">Stomatal conductance</option><option value="sun">Sunlit fraction</option></select></label>
 <label class="sel">Show<select id="show"><option value="field">Field</option><option value="plot">Plot</option><option value="plant">One plant</option></select></label></div></div>
 <div id="panel"><div id="kpi"></div><div id="tabs" role="tablist"></div><div id="body">
-<section id="s-setup"><div class="two"><label>Crop<select id="crop"></select></label><label>Climate<select id="site"></select></label><label>Planting date<input type="date" id="date"></label><label>Soil<select id="soil"></select></label></div>
+<section id="s-setup"><div class="two"><label>Crop<select id="crop"></select></label><label>Climate<select id="site"></select></label><label><span id="datel">Planting date</span><input type="date" id="date"></label><label>Soil<select id="soil"></select></label></div>
+<div id="agel" hidden><label class="one">Tree age <b id="v-age"></b> years in the orchard<input type="range" id="age" min="1" max="25" step="1"></label><p class="note" id="agen"></p></div>
+<h2>Plant, irrigation and nitrogen</h2><button class="pri wide" id="adjb">Adjust parameters</button><p class="note" id="adjs" style="margin-top:8px"></p>
 <h2>Field size</h2><div class="two" style="margin-bottom:4px"><label>Width, across the rows (m)<input type="number" id="fw" min="2" max="1000" step="any" inputmode="decimal"></label><label>Length, along the rows (m)<input type="number" id="fl" min="2" max="1000" step="any" inputmode="decimal"></label></div><p class="note" id="fn" role="status"></p>
-<h2>Crop</h2><div id="sl"></div>
+<h2>Crop and field</h2><div id="sl"></div>
 <div class="row"><button class="pri" id="run">Run season</button><button id="reset">Crop defaults</button></div>
 <h2>Scenario result</h2><div id="cmp"></div>
 <h2>Your own weather</h2><p class="note">The built-in climates are approximate monthly normals with generated daily variation. For a real season, load a daily CSV with columns date, tmax, tmin, rh, wind, rs, rain (°C, %, m/s at 2 m, MJ/m²/day, mm). Days that are missing use the climate above.</p><input type="file" id="wx" accept=".csv,text/csv" aria-label="Daily weather CSV"><p class="note" id="wxs"></p>
@@ -57,15 +65,24 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:16px}td,t
 <section id="s-leaf" hidden><div id="lf"></div><div id="cl"></div></section>
 <section id="s-method" hidden><h2>What is simulated</h2>
 <ul><li><b>Architecture.</b> Plants are shoots built from phytomers: internode, petiole, leaf or leaflets, and fruit. A new phytomer appears each phyllochron (in degree-days), buds break with a set probability, and organs expand over thermal time.</li>
+<li><b>Almond trees.</b> Age sets tree height, crown width, trunk thickness, rooting depth, wood mass, leaf area and how much of a full crop the tree carries. Branches are then grown to fill that crown, with a lane kept open between rows. One season is simulated from dormancy through bloom, leaf-out, hull split and harvest. Each leafy shoot carries 26 leaves and is one light-catching element. Reserves in the wood open the leaves in spring; after that, leaves, nuts, wood and roots share the day's carbon. The age curves are set by hand so that light interception nears 70% at about 12 years, as measured in California orchards. The model does not carry last year's stress, pruning, alternate bearing or pollination into the next crop.</li>
 <li><b>Light.</b> The real leaf meshes are projected along the sun direction each hour and along 20 sky directions onto a repeating ground cell. The nearest leaf takes each pixel, so row gaps and mutual shading come from the geometry, and edges wrap around as in an endless field. Scattering of PAR and near infrared uses a 10-layer two-stream scheme. During a season run the light field is retraced every 4 to 7 days and scaled with leaf area in between. The Day and Leaf tabs retrace it in full for the day you pick.</li>
 <li><b>Leaves.</b> Every leaf has sunlit and shaded parts, each with its own energy balance, Medlyn stomatal conductance, and photosynthesis: Farquhar–von Caemmerer–Berry for C3 crops, a Collatz-type model for maize and sorghum.</li>
 <li><b>Growth.</b> Each plant grows on the carbon it captured, shared between roots, leaves, stems and fruit by thermal stage. Too little carbon or water gives permanently smaller leaves.</li>
-<li><b>Water.</b> A single-bucket root zone loses transpiration and soil evaporation. Irrigation every third day replaces the chosen share of crop water use. Depletion lowers leaf expansion, conductance and photosynthetic capacity.</li>
-<li><b>Field.</b> One block of plants is simulated and repeated over the field, so every part of the field performs the same. Field totals are the per-hectare results times the area you enter. Extra light on edge rows, headlands and soil differences across the field are not modelled, which matters most for small plots. The 3D view always shows the same sample of plants, whatever the field size.</li></ul>
+<li><b>Water.</b> A single-bucket root zone loses transpiration and soil evaporation. The irrigation system sets how much applied water is stored and how much soil surface is wetted, which drives evaporation. You choose the schedule. Water beyond what the root zone holds, and most application losses, drain below the roots (70% of sprinkler losses go to the air instead). Depletion lowers leaf expansion, conductance and photosynthetic capacity.</li>
+<li><b>Nitrogen.</b> By default nitrogen status is a fixed percent of crop need. The nitrogen budget instead tracks soil mineral N from fertilizer, organic matter and irrigation water, crop uptake and leaching. Crop need follows critical nitrogen dilution curves. The ratio of actual to critical nitrogen scales leaf growth and photosynthesis; that scaling, the release rate and the losses to air are simple assumptions. Castor, safflower and soybean use a general C3 curve.</li>
+<li><b>Calibration.</b> Damped least squares adjusts the ticked plant parameters, weighting each measured variable equally. It finds values that fit, not proof that they are right, so always check on data not used for calibration.</li>
+<li><b>Field.</b> One block of plants is simulated and repeated over the field, so every part of the field performs the same. Field totals are the per-hectare results times the area you enter. Extra light on edge rows, headlands and soil differences across the field are not modelled, which matters most for small plots. The 3D view always shows the same number of plants for a crop, whatever the field size, growth stage or tree age.</li></ul>
 <h2>Checks on this run</h2><div id="chk"></div>
-<h2>Before using the numbers</h2><p>Crop parameters are literature-style starting values that have not been calibrated to field data. The model treats air temperature and humidity as uniform within the canopy and ignores leaf nitrogen gradients. Use the model for teaching, comparing scenarios and exploring structure. For prediction, calibrate leaf size, phyllochron, Vcmax and partitioning against your own measurements.</p>
-<h2>References</h2><ul class="note"><li>Farquhar, von Caemmerer &amp; Berry (1980) Planta 149:78–90</li><li>Medlyn et al. (2011) Global Change Biology 17:2134–2144</li><li>Collatz, Ribas-Carbo &amp; Berry (1992) Aust. J. Plant Physiol. 19:519–538</li><li>Kattge &amp; Knorr (2007) Plant, Cell &amp; Environment 30:1176–1190</li><li>Allen et al. (1998) FAO Irrigation and Drainage Paper 56</li></ul></section>
+<h2>Before using the numbers</h2><p>Crop parameters are literature-style starting values that have not been calibrated to field data. The model treats air temperature and humidity as uniform within the canopy and ignores leaf nitrogen gradients. Use the model for teaching, comparing scenarios and exploring structure. For prediction, calibrate against your own measurements under Adjust parameters.</p>
+<h2>References</h2><ul class="note"><li>Farquhar, von Caemmerer &amp; Berry (1980) Planta 149:78–90</li><li>Medlyn et al. (2011) Global Change Biology 17:2134–2144</li><li>Collatz, Ribas-Carbo &amp; Berry (1992) Aust. J. Plant Physiol. 19:519–538</li><li>Kattge &amp; Knorr (2007) Plant, Cell &amp; Environment 30:1176–1190</li><li>Allen et al. (1998) FAO Irrigation and Drainage Paper 56</li><li>Brouwer et al. (1989) FAO Irrigation Water Management Training Manual 4</li><li>Tei et al. (2002) Eur. J. Agron. 18:45–55 (tomato)</li><li>Debaeke et al. (2012) Field Crops Res. 136:76–84 (sunflower)</li><li>Justes et al. (1994) Ann. Bot. 74:397–407 (wheat)</li><li>Plénet &amp; Lemaire (1999) Plant Soil 216:65–82 (maize)</li><li>Lampinen et al. (2012) HortTechnology 22:237–244 (almond light interception)</li><li>Saa et al., UC Davis: 68 lb nitrogen removed per 1,000 lb almond kernels</li><li>Lemaire &amp; Gastal (1997), in Diagnosis of the Nitrogen Status in Crops, Springer</li></ul></section>
 </div></div></div>
+<dialog id="adj" aria-labelledby="adjh"><div class="dh"><h2 id="adjh">Adjust parameters</h2><button id="adjx">Close</button></div><div class="dt" id="adjt" role="tablist"></div><div class="db" id="adjd">
+<section id="a-plant"></section><section id="a-irr" hidden></section><section id="a-nit" hidden></section>
+<section id="a-cal" hidden><h3>1. Measured data</h3><p class="note">Load one dataset to calibrate with and a different one to validate with, such as another year or treatment. Each is stored with the setup that is active when you load it (crop, dates, spacing, irrigation, nitrogen, weather), so set that up first. Columns: date (or day after planting), then any of lai, height_m, biomass_t_ha, fruit_t_ha, yield_t_ha, et_mm, cum_et_mm, soil_water_pct, n_uptake_kg_ha. Biomass and fruit are dry, yield is at market moisture.</p><button id="cal-tpl">Download a template</button><div id="cal-slots"></div>
+<h3>2. Calibrate automatically</h3><div id="cal-auto"></div><h3>3. Fit</h3><div id="cal-fit"></div></section>
+<section id="a-file" hidden><h3>Export</h3><p class="note">Saves the plant parameters, irrigation, nitrogen and setup shown in this window, and your measured data, as one JSON file.</p><div class="row"><button id="pf-save">Save parameter file</button><button id="pf-copy">Copy as text</button></div><h3>Import</h3><p class="note">Open a file saved here, or paste its text. Values outside the allowed range are brought back inside it.</p><input type="file" id="pf-file" accept=".json,application/json" aria-label="Parameter file"><textarea id="pf-text" rows="5" aria-label="Parameter text" placeholder="Or paste parameter text here"></textarea><div class="row"><button id="pf-load">Load pasted text</button></div><p class="note" id="pf-msg" role="status"></p></section>
+</div><div class="df"><button class="pri" id="adja">Apply and run</button><button id="adjr">Reset this tab</button><span class="note" id="adjm" role="status"></span></div></dialog>
 <script>
 /* ---------- maths ---------- */
 const D2R=Math.PI/180, clamp=(x,a,b)=>x<a?a:x>b?b:x, lerp=(a,b,t)=>a+(b-a)*t;
@@ -86,7 +103,7 @@ const PROFILE={
   lobed:u=>Math.pow(Math.sin(Math.PI*Math.pow(u,.66)),.8)*(.8+.2*Math.abs(Math.sin(u*13))),
   cordate:u=>Math.pow(Math.sin(Math.PI*Math.pow(clamp(u*.96+.04,0,1),.52)),.85),
   petal:u=>Math.pow(Math.sin(Math.PI*Math.pow(u*.97+.03,.85)),.55)};
-const KINDS=['grass','ovate','lobed','cordate','petal','tube','ball','palm'];
+const KINDS=['grass','ovate','lobed','cordate','petal','tube','ball','palm','spray','bloom'];
 /* palmate leaf: radius around the petiole attachment, seven pointed lobes, longest at the front */
 const PALM=7,palmR=a=>{const t=Math.abs(((a/(2*Math.PI)*PALM+.5)%1+1)%1-.5)*2;return(.36+.28*(1+Math.cos(a))/2)*(.46+.54*Math.pow(1-t,1.15))};
 const palmRing=n=>Array.from({length:n},(_,i)=>{const a=i/n*2*Math.PI,r=palmR(a);return[r*Math.cos(a),r*Math.sin(a)]}),polyA=P=>{let s=0;P.forEach((p,i)=>{const q=P[(i+1)%P.length];s+=p[0]*q[1]-q[0]*p[1]});return Math.abs(s)/2},palmY=Math.max(...palmRing(PALM*24).map(p=>p[1]));
@@ -115,10 +132,57 @@ const CROPS={
  safflower:{name:'Safflower',ramp:.13,row:.50,plant:.065,nr:3,np:10,plantDoy:79,Tb:5,Tc:32,TTfl:860,TTmat:1570,phyl:30,Texp:190,life:640,C4:0,Vc:95,g1:4.6,LMA:62,Zr:2.4,p:.6,Hmax:1.15,
   shape:'lobed',leafKind:'sessile',wchar:.035,phyllo:137.5,fFmax:.84,fr0:.40,seed:.06,seedTT:90,rmF:.012,ydry:.92,yf:.58,yname:'Seed (8% moisture)',leafCol:[.20,.37,.17],stemCol:[.50,.57,.34],conv:.56,girth:.023,startNodes:2,
   main:{n:26,len:.046,ins:0},branch:{prob:.62,from:14,to:23,delay:2.4,n:7,len:.036,ins:40,order:1}},
+ almond:{name:'Almond tree',tree:1,ramp:.2,row:6.4,plant:5.5,nr:1,np:2,plantDoy:32,Tb:4.5,Tc:32,TTfl:70,TTbl:70,TTlo:95,TTsp:2000,TThar:2620,TTmat:4050,phyl:40,Texp:380,life:3000,C4:0,Vc:82,g1:3.6,LMA:105,Zr:1.6,p:.5,Hmax:6.5,nutDM:3.9,cl:100,cl0:1,
+  shape:'spray',leafKind:'spray',wchar:.025,phyllo:144,fFmax:.6,fr0:.25,seed:1,seedTT:0,rmF:.006,ydry:.95,yf:.27,yname:'Kernels (5% moisture)',leafCol:[.21,.36,.16],stemCol:[.45,.34,.26],conv:.66,girth:.02,startNodes:0,
+  main:{n:10,len:.1,ins:0}},
  wheat:{name:'Winter wheat',ramp:0.07,row:.19,plant:.05,nr:4,np:10,plantDoy:319,Tb:0,Tc:28,TTfl:1430,TTmat:2230,phyl:108,Texp:210,life:560,C4:0,Vc:100,g1:4.8,LMA:44,Zr:1.2,p:.55,Hmax:.95,
   shape:'grass',leafKind:'blade',wchar:.014,phyllo:180,fFmax:.97,fr0:.45,seed:.05,seedTT:120,rmF:.008,ydry:.87,yf:.80,yname:'Grain (13% moisture)',leafCol:[.21,.43,.17],stemCol:[.40,.54,.27],conv:.72,girth:.014,startNodes:1,
   main:{n:10,len:.15,ins:0},branch:{prob:.78,from:1,to:4,delay:2.6,n:10,len:.14,ins:14,order:1,sync:1}}
 };
+/* ---------- editable parameters, irrigation and nitrogen options ---------- */
+/* key, label, unit, min, max, step, decimals, group, read default from crop, display scale */
+const PARS=[
+ ['Tb','Base temperature','°C',0,16,.5,1,'Development',c=>c.Tb],
+ ['Tc','Upper temperature limit','°C',24,42,.5,1,'Development',c=>c.Tc],
+ ['seedTT','Planting to emergence','°C days',0,250,5,0,'Development',c=>c.seedTT],
+ ['phyl','Phyllochron (time between leaves)','°C days',15,180,1,0,'Development',c=>c.phyl],
+ ['TTfl','Emergence to flowering','°C days',150,2200,10,0,'Development',c=>c.TTfl],
+ ['TTmat','Emergence to maturity','°C days',600,3500,10,0,'Development',c=>c.TTmat],
+ ['TTbl','Season start to full bloom','°C days',10,300,5,0,'Development',c=>c.TTbl??70],
+ ['TTlo','Season start to leaf-out','°C days',20,400,5,0,'Development',c=>c.TTlo??95],
+ ['TThar','Season start to harvest','°C days',1500,3800,10,0,'Development',c=>c.TThar??2620],
+ ['n','Leaves on the main stem','',6,36,1,0,'Canopy',c=>c.main.n],
+ ['ls','Leaf size','% of default',40,180,1,0,'Canopy',()=>100],
+ ['il','Internode length','% of default',40,180,1,0,'Canopy',()=>100],
+ ['bp','Branching or tillering','% of default',0,200,5,0,'Canopy',()=>100],
+ ['life','Leaf lifespan after full size','°C days',200,1500,10,0,'Canopy',c=>c.life],
+ ['Vc','Vcmax at 25 °C (PEP-limited rate for C4)','µmol m⁻² s⁻¹',15,180,1,0,'Leaf physiology',c=>c.Vc],
+ ['g1','Stomatal slope g1','kPa⁰·⁵',.8,9,.1,1,'Leaf physiology',c=>c.g1],
+ ['LMA','Leaf mass per area','g/m²',25,160,1,0,'Leaf physiology',c=>c.LMA],
+ ['cl','Crop load (nuts set)','% of default',0,200,5,0,'Growth and yield',c=>c.cl??100],
+ ['fr0','Early growth sent to roots','%',10,65,1,0,'Growth and yield',c=>c.fr0*100,.01],
+ ['fFmax','Late growth sent to fruit or grain','%',30,100,1,0,'Growth and yield',c=>c.fFmax*100,.01],
+ ['yf','Harvested share of fruit or ear','%',20,100,1,0,'Growth and yield',c=>c.yf*100,.01],
+ ['Zr','Maximum rooting depth','m',.3,3.5,.05,2,'Water',c=>c.Zr],
+ ['p','Depletion that starts stress','% of available water',15,85,1,0,'Water',c=>c.p*100,.01]];
+const TREEP=['TTbl','TTlo','TThar','cl'],TREEK=[...TREEP,'Tb','Tc','ls','Vc','g1','LMA','yf','Zr','p'],parOK=(crop,k)=>CROPS[crop].tree?TREEK.includes(k):!TREEP.includes(k);
+const PAR=Object.fromEntries(PARS.map(a=>[a[0],a])),parDef=(crop,k)=>+PAR[k][8](CROPS[crop]).toFixed(4);
+/* crop with the user's changes applied */
+function cropOf(cfg){const b=CROPS[cfg.crop],c={...b,main:{...b.main},ls:1,il:1},pp=cfg.pp||{};if(b.branch)c.branch={...b.branch};
+  if(b.tree)c.age=cfg.age||8;for(const k in pp){if(!PAR[k]||!parOK(cfg.crop,k))continue;const v=pp[k];if(k==='n')c.main.n=Math.round(v);else if(k==='ls'||k==='il')c[k]=v/100;else if(k==='bp'){if(c.branch){c.branch.prob=Math.min(1,c.branch.prob*v/100);if(c.branch.prob2)c.branch.prob2=Math.min(1,c.branch.prob2*v/100)}}else c[k]=v*(PAR[k][9]||1)}
+  if(b.tree){c.TTfl=c.TTbl;c.TTsp=Math.min(c.TTsp,c.TThar-300);c.TTmat=Math.max(c.TTmat,c.TThar+300);c.Hmax=treeSize(c.age).H}if(c.TTmat<c.TTfl+150)c.TTmat=c.TTfl+150;return c}
+/* Ea: share of applied water stored in the root zone; fw: share of soil surface wetted; dp: share of the loss that drains below the roots */
+const IRR={drip:{name:'Surface drip',Ea:90,fw:40,iv:3,dp:1},sdi:{name:'Subsurface drip',Ea:92,fw:5,iv:2,dp:1},sprinkler:{name:'Sprinkler, solid set',Ea:75,fw:100,iv:7,dp:.3},pivot:{name:'Center pivot or linear move',Ea:85,fw:100,iv:4,dp:.3},furrow:{name:'Furrow',Ea:60,fw:70,iv:10,dp:1},basin:{name:'Basin, border or flood',Ea:65,fw:100,iv:14,dp:1}};
+const IMODE={replace:{name:'Replace crop water use'},trigger:{name:'When the soil dries to a set level'},fixed:{name:'Fixed amount and interval'},custom:{name:'My own irrigation dates'},none:{name:'Rainfed, no irrigation'}};
+const NMODE={pct:{name:'Simple: percent of crop need'},budget:{name:'Nitrogen budget: soil, fertilizer and water'}};
+const NMETH={band:{name:'Banded or incorporated',loss:.05},broad:{name:'Broadcast on the surface',loss:.15},fert:{name:'Fertigation, spread over days',loss:.02}};
+/* critical nitrogen, % of shoot dry matter: a W^-b, W in t/ha (constant below 1 t/ha) */
+const NCR={almond:[2,0],tomato:[4.53,.327],maize:[3.4,.37],sorghum:[3.9,.39],wheat:[5.35,.442,1.55],sunflower:[4.53,.42],castor:[4.8,.32],safflower:[4.8,.32],soybean:[4.8,.32]};
+const NPLAN={almond:[['fert',45,75,75],['fert',76,135,115],['fert',136,165,20],['fert',210,235,20]],tomato:[['band',0,0,30],['fert',21,85,170]],maize:[['band',0,0,40],['band',35,35,180]],soybean:[],sunflower:[['band',0,0,30],['band',35,35,80]],sorghum:[['band',0,0,30],['band',30,30,110]],castor:[['band',0,0,30],['band',35,35,70]],safflower:[['band',0,0,120]],wheat:[['band',0,0,40],['broad',100,100,140]]};
+const nplan=(crop,age)=>{const f=CROPS[crop].tree?clamp(age/7,.12,1):1;return NPLAN[crop].map(a=>[a[0],a[1],a[2],Math.round(a[3]*f/5)*5])};
+const ncrit=(crop,W)=>NCR[crop][0]*Math.pow(Math.max(NCR[crop][2]||1,W),-NCR[crop][1]);
+const MG0={is:'drip',ie:90,ifw:40,im:'replace',iv:3,irr:100,s1:100,s2:100,s3:100,tr:40,rf:100,fd:30,i0:0,ic:93,ev:[],t0:100,aw:null,nm:'pct',N:100,n0:50,nmn:.5,nw:0};
+const MGB={ie:[20,100],ifw:[2,100],iv:[1,30],irr:[0,150],s1:[0,150],s2:[0,150],s3:[0,150],tr:[5,90],rf:[10,120],fd:[1,200],i0:[0,200],ic:[30,100],t0:[10,100],aw:[40,260],N:[20,120],n0:[0,400],nmn:[0,3],nw:[0,60]};
 /* final size of the leaf at a given rank, m2 */
 function leafMax(crop,c,r,N,order){const x=(r+1)/N;
   if(crop==='maize')return .078*Math.exp(-Math.pow((x-.66)/.31,2));
@@ -146,8 +210,8 @@ class Plant{
     const s=this.newShoot(null,0,0,c.main);for(let k=0;k<c.startNodes;k++)this.addPhytomer(s,c.Texp*(c.startNodes>2?.75:.1)*(1-k/c.startNodes))}
   newShoot(par,node,order,sp){const s={par,node,order,sp,ph:[],acc:0,wait:0,n:Math.max(4,Math.round(sp.n*(order?.8+.4*this.r():1))),az:this.r()*6.283,rp:this.r()};if(order===2)s.n=this.c.branch.n2;if(this.crop==='wheat')s.n=sp.n-(order?1:0);this.shoots.push(s);return s}
   addPhytomer(s,age=0){const c=this.c,r=s.ph.length,R=this.r,a0=age?clamp(age/c.Texp,.03,1):.02;
-    const p={r,age,fi:age?clamp(age/c.Texp,.05,1):.03,Li:internodeMax(this.crop,c,s.sp,r,s.n,s.order)*(this.crop==='wheat'?.72+.5*R():.9+.2*R()),Lg:1,
-      leaf:{Am:leafMax(this.crop,c,r,s.n,s.order)*this.vig*(.9+.2*R()),a:a0,age,sen:0,gone:false,id:this.uid++,v:.5,lt:-1,rr:[R(),R(),R(),R()]},
+    const p={r,age,fi:age?clamp(age/c.Texp,.05,1):.03,Li:internodeMax(this.crop,c,s.sp,r,s.n,s.order)*(c.il||1)*(this.crop==='wheat'?.72+.5*R():.9+.2*R()),Lg:1,
+      leaf:{Am:leafMax(this.crop,c,r,s.n,s.order)*(c.ls||1)*this.vig*(.9+.2*R()),a:a0,age,sen:0,gone:false,id:this.uid++,v:.5,lt:-1,rr:[R(),R(),R(),R()]},
       tx:(R()-.5),ty:(R()-.5),bud:-1,fruit:0,fset:R(),fr:[R(),R(),R()]};
     const b=c.branch;if(b&&s.order<b.order){const pr=s.order?b.prob2:(r>=b.from&&r<=b.to?b.prob:0);if(R()<pr)p.bud=b.delay*(.8+.4*R())}
     s.ph.push(p)}
@@ -176,14 +240,14 @@ class Geom{
   organ(k,p,f,n,L,W,cv,fold,wave,id,pl,col,aux=0){this.buf[k].push(p[0],p[1],p[2],f[0],f[1],f[2],n[0],n[1],n[2],L,W,cv,fold,wave,id,pl,col[0],col[1],col[2],aux)}
   done(){const o={k:{},n:{},leafN:this.objs.length,leaf:Float32Array.from(this.leaf),h:this.h,x0:1e9,x1:-1e9,y0:1e9,y1:-1e9};
     for(const k of KINDS){const a=o.k[k]=Float32Array.from(this.buf[k]);o.n[k]=a.length/ST;for(let i=0;i<a.length;i+=ST){const L=a[i+9]+(k==='ball'||k==='tube'?a[i+10]:a[i+10]*.5);o.x0=Math.min(o.x0,a[i]-L);o.x1=Math.max(o.x1,a[i]+L);o.y0=Math.min(o.y0,a[i+1]-L);o.y1=Math.max(o.y1,a[i+1]+L)}
-      if(k==='tube'||k==='ball'||k==='petal')for(let i=0;i<a.length;i+=ST)a[i+14]=o.leafN+1}
+      if(k==='tube'||k==='ball'||k==='petal'||k==='bloom')for(let i=0;i<a.length;i+=ST)a[i+14]=o.leafN+1}
     return o}}
 const mix3=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
 const YEL=[.72,.62,.20],BRN=[.50,.38,.21],STRAW=[.74,.62,.36];
 function leafColor(c,l,kn){let g=c.leafCol;const y=clamp(1-l.age/(c.Texp*1.1),0,1);g=mix3(g,[g[0]*1.6+.04,g[1]*1.45,g[2]*1.35],y*.7);g=mix3([.50,.58,.20],g,clamp(kn,.2,1));const j=.9+.2*l.rr[3];g=[g[0]*j,g[1]*j,g[2]*j];
   return l.sen<=0?g:l.sen<.5?mix3(g,YEL,l.sen*2):mix3(YEL,BRN,l.sen*2-1)}
 function buildGeom(plants,TT,kn){const G=new Geom();
-  for(const P of plants){const c=P.c,crop=P.crop,dv=TT/c.TTmat,dry=crop==='tomato'?0:clamp((dv-.88)/.12,0,1);
+  for(const P of plants){if(P.tree){drawTree(G,P,TT,kn);continue}const c=P.c,crop=P.crop,dv=TT/c.TTmat,dry=crop==='tomato'?0:clamp((dv-.88)/.12,0,1);
     const stemC=mix3(c.stemCol,STRAW,dry);
     let nFruit=0;if(P.dm.fruit>0){for(const s of P.shoots)for(const p of s.ph)if(fruiting(P,s,p,TT))nFruit+=crop==='tomato'?3+Math.floor(p.fr[0]*3):crop==='soybean'?3:1}
     const each=nFruit?P.dm.fruit/nFruit:0;
@@ -215,7 +279,7 @@ function buildGeom(plants,TT,kn){const G=new Geom();
     }}
   return G}
 function fruiting(P,s,p,TT){const c=P.c;
-  if(P.crop==='maize')return s.order===0&&p.r===12&&TT>c.TTfl;
+  if(P.crop==='maize')return s.order===0&&p.r===Math.floor(c.main.n*.66)&&TT>c.TTfl;
   if(P.crop==='tomato')return p.r>=(s.order?3:5)&&p.r%2===1&&p.fset<.85&&p.age>110&&TT>c.TTfl;
   if(P.crop==='soybean')return p.r>=(s.order?1:4)&&p.age>190&&TT>c.TTfl+120;
   return false}
@@ -272,6 +336,51 @@ function drawTop(G,P,s,pos,dir,ref,TT,r0,dry){const c=P.c,g=clamp((TT-c.TTfl+40)
     G.organ('ball',add(b,f,-.012),f,n,.034,D*1.04,0,0,0,0,P.i,mix3([.36,.48,.2],[.6,.55,.25],dry));G.organ('ball',add(b,f,.004),f,n,.026,D*.92,0,0,4,0,P.i,mix3([.36,.22,.07],[.16,.12,.09],dry));
     if(TT<c.TTfl+330&&TT>c.TTfl-20){const w=clamp((TT-c.TTfl-200)/130,0,1);for(let k=0;k<26;k++){const q=rot(n,f,k*2*Math.PI/26+(k%2)*.06),pf=norm(add(q,f,.18+.1*(k%3)));const pn=norm(add(f,pf,-dot(f,pf)));G.organ('petal',add(add(b,f,.008),q,D*.42),pf,pn,(.045+.035*gr)*(1-.3*w),.02,.25+w,.2,0,0,P.i,mix3([.97,.74,.05],[.70,.48,.14],w))}}
     G.h=Math.max(G.h,b[2]+D*.4)}}
+
+/* ---------- almond tree: woody frame, crown, roots and crop load set by age ---------- */
+const treeSize=age=>({H:1.1+5.6*(1-Math.exp(-.27*age)),R:3.45*(1-Math.exp(-Math.pow(age/4.1,1.25))),dbh:.31*(1-Math.exp(-.105*age)),bear:clamp((age-2.2)/4.3,0,1),root:clamp(.35+.11*age,.4,1)});
+/* a leafy shoot: 26 leaves around a twig of unit length, used as one light-catching element */
+const SPRAY=(()=>{const r=rng(77),o=[];for(let i=0;i<26;i++){const u=.06+.9*i/25,az=i*2.513+r()*.5,up=.35+.5*r(),d=norm([up,Math.cos(az),Math.sin(az)]),t=norm(cross(d,[.3+r()*.5,r()-.5,1])),m=rot(t,d,(r()-.5)*1.6);o.push({b:[u,.02*Math.cos(az),.02*Math.sin(az)],d,s:norm(cross(d,m)),m,L:.23+.06*r(),W:.072+.016*r()})}return o})();
+const LEAFK=.66;shapeArea.spray=SPRAY.reduce((a,l)=>a+l.L*l.W*LEAFK,0);shapeArea.bloom=0;
+const inFrame=(v,f,s,n)=>[0,1,2].map(i=>f[i]*v[0]+s[i]*v[1]+n[i]*v[2]);
+/* branches fill the crown by space colonisation; thickness follows the twigs carried */
+function skeleton(age,seed,ax,ay){let P=[];const R=rng(seed),z=treeSize(age),th=Math.min(.85,z.H*.36),n=[],pt=()=>{for(;;){const t=R(),a=R()*6.283,q=Math.pow(R(),.36),w=Math.pow(Math.sin(Math.PI*Math.pow(clamp(t*.94+.05,0,1),.72)),.62);if(q*w<.22&&R()<.75)continue;return[ax*q*w*Math.cos(a),ay*q*w*Math.sin(a),th*.95+t*(z.H-th*.95)]}};
+  const vol=4.19*ax*ay*(z.H-th)/2,D=clamp(Math.cbrt(vol)*.062,.07,.28),np=Math.round(clamp(90+vol*8.5,110,820));for(let i=0;i<np;i++)P.push({p:pt(),n:-1,d:1e9});
+  const node=(p,par)=>{n.push({p,par,r:0,k:0});const id=n.length-1;for(const q of P){const e=Math.hypot(q.p[0]-p[0],q.p[1]-p[1],q.p[2]-p[2]);if(e<q.d){q.d=e;q.n=id}}return id};
+  let last=node([0,0,0],-1);const lean=[(R()-.5)*.08,(R()-.5)*.08];for(let k=1;k<=4;k++)last=node([lean[0]*th*k/4,lean[1]*th*k/4,th*k/4],last);const ns=3+Math.floor(R()*2),a0=R()*6.283;
+  for(let s=0;s<ns;s++){let q=last;const a=a0+s*6.283/ns+(R()-.5)*.5,inc=.55+.22*R(),d=[Math.sin(inc)*Math.cos(a),Math.sin(inc)*Math.sin(a),Math.cos(inc)],len=Math.min(ax,ay)*.42;for(let k=0;k<Math.max(2,Math.round(len/D));k++)q=node(add(n[q].p,[d[0]+(R()-.5)*.2,d[1]+(R()-.5)*.2,d[2]],D),q)}
+  for(let it=0;it<90&&P.length;it++){const g=new Map();for(const q of P){if(q.n<5)q.n=q.n<4?4:q.n;const m=n[q.n].p,v=norm(add(q.p,m,-1)),e=g.get(q.n);if(e){e[0]+=v[0];e[1]+=v[1];e[2]+=v[2]}else g.set(q.n,v)}
+    let grew=0;for(const[id,v]of g){const m=n[id],d=norm([v[0]+(R()-.5)*.25,v[1]+(R()-.5)*.25,v[2]+.12]);if(m.ld&&dot(m.ld,d)>.995&&m.k>0)continue;m.ld=d;m.k++;node(add(m.p,d,D),id);grew++}
+    P=P.filter(q=>q.d>D*1.7);if(!grew||n.length>2600)break}
+  for(let i=n.length-1;i>0;i--){const q=n[i];if(q.r===0)q.r=Math.pow(.0028,2.35);n[q.par].r+=q.r}n[0].r=Math.max(n[0].r,n[1].r);const r1=Math.pow(n[1].r,1/2.35);for(const q of n)q.r=.0025+Math.pow(Math.min(1,Math.pow(q.r,1/2.35)/r1),1.35)*(z.dbh/2-.0025);
+  return{n,pt,th,H:z.H,vol,D,R}}
+class Tree{
+  constructor(crop,c,i,x,y,seed,cfg){Object.assign(this,{crop,c,i,x,y,tree:true,q:1});const z=this.z=treeSize(c.age);
+    /* crowns meet along the row; a drive lane stays open between rows */
+    const ax=Math.min(z.R,cfg.row*.47),ay=Math.min(z.R,cfg.plant*.53),s=this.sk=skeleton(c.age,seed,ax,ay),R=s.R;this.vig=.94+.12*R();
+    const LA=2.62*Math.pow(s.vol,.83)*this.vig*(c.ls||1),ns=Math.round(clamp(LA/.05,70,2100)),A=LA/ns,L0=Math.sqrt(A/shapeArea.spray);this.LA=LA;this.leaves=[];const young=Math.exp(-(c.age-1)/3.2);
+    for(let k=0;k<ns;k++){const p=s.pt();let b=0,bd=1e9;for(let j=5;j<s.n.length;j++){const q=s.n[j];if(q.r>.035)continue;const e=(q.p[0]-p[0])**2+(q.p[1]-p[1])**2+(q.p[2]-p[2])**2;if(e<bd){bd=e;b=j}}bd=Math.sqrt(bd);const nb=s.n[b].p,to=norm(add(p,nb,-1)),out=norm([p[0],p[1],.4]),f=norm([to[0]+out[0]*.45+(R()-.5)*.7,to[1]+out[1]*.45+(R()-.5)*.7,to[2]*.8+.35+(R()-.5)*.6]),far=bd>L0*.7,bs=far?add(p,to,-L0*.35):nb,up=perpUp(f),n=rot(up,f,R()*6.283);
+      this.leaves.push({Am:A,a:0,age:0,sen:0,gone:false,id:k,v:.5,lt:-1,rr:[R(),R(),R(),R()],b:bs,f,n,tw:far?nb:null,t0:60*R()+(R()<young?R()*1700:0)})}
+    const cm=z.dbh*100,w=120*Math.pow(cm,2.15)*this.vig;this.wood0=w;this.root0=w*.3;this.res=this.res0=w*.2;this.dm={leaf:0,stem:w,root:w*.3,fruit:0};this.nuts=LA*83*z.bear*(c.cl||100)/100;this.r2=R}
+  F(TT){const c=this.c,t=clamp((TT-c.TTbl-70)/(c.TThar*.97-c.TTbl-70),0,1);return t*t*(3-2*t)}
+  /* one day of growth from net assimilate S (g); stored reserves open the leaves in spring */
+  daily(S,dTT,TT,ke,kn,ks){const c=this.c,m=this.dm;let need=0;const ex=[];for(const l of this.leaves){if(TT<c.TTlo+l.t0)continue;l.age+=dTT;if(l.a<1&&l.age<460){const d=Math.min(1-l.a,dTT/380*ke*kn);ex.push([l,d]);need+=l.Am*d*c.LMA}
+      const t=c.TTmat-420+420*l.rr[1];if(TT>t)l.sen=Math.min(1,l.sen+dTT/160);else if(ks<.22&&l.rr[2]<.6)l.sen=Math.min(1,l.sen+.012)}
+    const av=Math.max(0,S*.9)+this.res*.09,q=need>0?Math.min(1,av/need):1;for(const[l,d]of ex)l.a+=d*q;const u=need*q;m.leaf+=u;S-=u;
+    const pot=this.nuts*c.nutDM*(this.F(TT+dTT)-this.F(TT)),fr=Math.min(pot,Math.max(0,S)*.72+this.res*.004)*(.45+.55*Math.min(ks*1.0,.3+.7*ke))*Math.min(1,kn);m.fruit+=fr;S-=fr;
+    if(S<0){const d=Math.min(this.res,-S);this.res-=d;S+=d;if(S<0)m.stem=Math.max(this.wood0*.5,m.stem+S);return}
+    const back=Math.min(S*.5,this.res0-this.res);if(back>0){this.res+=back;S-=back}m.stem+=S*.78;m.root+=S*.22}
+}
+function drawTree(G,P,TT,kn){const c=P.c,s=P.sk,o=[P.x,P.y,0],bark=[.33,.275,.23],twig=[.45,.34,.26],gr=Math.sqrt(P.dm.stem/P.wood0);
+  for(let i=1;i<s.n.length;i++){const q=s.n[i],p=s.n[q.par],a=add(o,p.p),d=add(q.p,p.p,-1),L=Math.hypot(d[0],d[1],d[2]),f=norm(d),r0=Math.min(p.r,i<5?p.r:q.r*1.35)*Math.min(gr,1.4),r1=q.r*Math.min(gr,1.4);G.organ('tube',a,f,perpUp(f),L*1.04,r0*2,0,r1/r0,0,0,P.i,mix3(twig,bark,clamp(q.r/.02,0,1)))}
+  G.h=Math.max(G.h,s.H);const b0=c.TTbl,bl=clamp((TT-b0+45)/30,0,1),hs=clamp((TT-c.TTsp)/420,0,1),grow=clamp((TT-b0-60)/430,0,1),nd=P.z.bear>0&&TT>b0+55&&TT<c.TThar?Math.min(800,P.nuts*c.cl0):0,every=Math.max(1,P.leaves.length/Math.max(1,nd));let acc=0;
+  for(const l of P.leaves){const b=add(o,l.b),L0=Math.sqrt(l.Am/shapeArea.spray);
+    if(l.tw){const a=add(o,l.tw),d=add(l.b,l.tw,-1),L=Math.hypot(d[0],d[1],d[2]);if(L>.03){const f=norm(d);G.organ('tube',a,f,perpUp(f),L*1.03,.0055,0,.6,0,0,P.i,twig)}}
+    G.organ('tube',b,l.f,l.n,L0*.92,.0042,0,.5,0,0,P.i,twig);
+    const off=40*l.rr[3],w=clamp((TT-b0-25-off)/30,0,1);if(P.z.bear>.02&&bl>0&&w<1&&l.rr[0]<.35+.65*P.z.bear){const g=bl*(1-w*.85);G.organ('bloom',b,l.f,l.n,L0*(.55+.45*bl),L0,0,g,0,0,P.i,mix3([.97,.90,.91],[.95,.74,.78],l.rr[1]*.7))}
+    if(l.a>.01&&l.sen<1){const col=leafColor(c,{...l,age:l.age},kn),sz=L0*Math.sqrt(l.a)*(1-.15*l.sen),id=G.objs.length+1;G.organ('spray',b,l.f,l.n,sz,sz,0,0,0,id,P.i,col,l.sen);const sd=norm(cross(l.f,l.n)),A=sz*sz*shapeArea.spray;
+      rec(G,P,l,A,clamp(b[2]+l.f[2]*sz*.5,.05,s.H),[2,9,15,22].map(k=>norm(inFrame(SPRAY[k].m,l.f,sd,l.n))))}
+    acc+=1;if(nd&&acc>=every){acc-=every;const k=l.rr,p=add(b,l.f,L0*(.2+.7*k[0])),g=.35+.65*grow,f=norm([k[1]-.5,k[2]-.5,-1.1]);G.organ('ball',[p[0]+(k[1]-.5)*.16,p[1]+(k[2]-.5)*.16,p[2]-.01],f,perpUp(f),.040*g,.028*g,0,0,2,0,P.i,mix3([.62,.70,.46],[.68,.55,.37],clamp(hs*1.6-k[3]*.6,0,1)))}}}
 
 /* ---------- weather and sun ---------- */
 const SITES={
@@ -372,34 +481,51 @@ function fieldOf(cfg){const rows=Math.max(1,Math.floor(cfg.fw/cfg.row+1e-6)),per
 /* ---------- season ---------- */
 const SOILS={sandy:{name:'Sandy loam',aw:110,rew:7,tew:17},loam:{name:'Loam',aw:160,rew:9,tew:22},clay:{name:'Clay loam',aw:180,rew:10,tew:26}};
 class Season{
-  constructor(cfg,trace){this.cfg=cfg;this.trace=trace;const c=this.c={...CROPS[cfg.crop]};cfg.kn=clamp(.42+.58*cfg.N/100,.4,1.04);this.knA=clamp(.62+.38*cfg.N/100,.6,1.02);
+  constructor(cfg,trace){this.cfg=cfg;this.trace=trace;for(const k in MG0)if(cfg[k]===undefined)cfg[k]=MG0[k];const c=this.c=cropOf(cfg);this.setN(cfg.nm==='budget'?1:cfg.N/100);
+    this.soil={...SOILS[cfg.soil]};if(cfg.aw)this.soil.aw=cfg.aw;this.sys=IRR[cfg.is];const na=cfg.na||nplan(cfg.crop,c.age);this.Ns={pool:cfg.n0,crop:c.tree?treeSize(c.age).bear*30+3:0,nni:1,up:0,leach:0,app:0,loss:0,min:0,fix:0,wat:0,na};
     this.Lx=cfg.row*c.nr;this.Ly=cfg.plant*c.np;this.area=this.Lx*this.Ly;this.w=makeWeather(cfg);this.plants=[];const R=rng(cfg.seed);
-    const a=cfg.az*D2R;for(let r=0;r<c.nr;r++)for(let p=0;p<c.np;p++){const P=new Plant(cfg.crop,c,r*c.np+p,(r+.5)*cfg.row+(R()-.5)*.04*Math.min(1,cfg.row),(p+.5)*cfg.plant+(R()-.5)*.12*cfg.plant,cfg.seed*977+r*131+p*17);P.eastward=[Math.cos(a),Math.sin(a)];this.plants.push(P)}
-    this.day=0;this.lightDay=-99;this.li=cfg.crop==='wheat'?6:4;this.TT=-c.seedTT;this.Dr=0;this.De=0;this.cumE=0;this.irrNeed=0;this.Zr=.3;this.days=[];this.light=null;this.done=false;this.cum={T:0,E:0,I:0,P:0,ETo:0,par:0}}
-  step(){const c=this.c,cfg=this.cfg,w=this.w[this.day],soil=SOILS[cfg.soil],dTT=Math.max(0,Math.min(c.Tc,w.Tx)/2+Math.min(c.Tc,Math.max(c.Tb,w.Tn))/2-c.Tb);
-    const TT=Math.max(0,this.TT),up=this.TT>0;const TAW=soil.aw*this.Zr,ks=clamp((TAW-this.Dr)/((1-c.p)*TAW),0,1),ke=clamp((TAW-this.Dr)/((1-c.p*.55)*TAW),0,1)**1.2;
-    const G=up?buildGeom(this.plants,TT,cfg.kn):new Geom(),geom=G.done();let R=null,Es=0;const nP=this.plants.length;
+    const a=cfg.az*D2R;for(let r=0;r<c.nr;r++)for(let p=0;p<c.np;p++){const P=c.tree?new Tree(cfg.crop,c,r*c.np+p,(r+.5)*cfg.row,(p+.5)*cfg.plant,cfg.seed*977+r*131+p*17,cfg):new Plant(cfg.crop,c,r*c.np+p,(r+.5)*cfg.row+(R()-.5)*.04*Math.min(1,cfg.row),(p+.5)*cfg.plant+(R()-.5)*.12*cfg.plant,cfg.seed*977+r*131+p*17);P.eastward=[Math.cos(a),Math.sin(a)];this.plants.push(P)}
+    this.day=0;this.lightDay=-99;this.li=Season.slow?7:cfg.crop==='wheat'?6:c.tree?5:4;this.TT=-c.seedTT;const Z0=c.tree?c.Zr*treeSize(c.age).root:.3;this.Dr=(1-cfg.t0/100)*this.soil.aw*Z0;this.De=0;this.cumE=0;this.irrNeed=0;this.Zr=Z0;this.days=[];this.light=null;this.done=false;this.cum={T:0,E:0,I:0,P:0,ETo:0,par:0,G:0,DP:0};this.W0=this.soil.aw*Z0-this.Dr;this.addW=0}
+  /* nitrogen status 0..1.1 -> photosynthetic capacity and leaf expansion */
+  setN(x,strong){this.kn=this.cfg.kn=strong?clamp(.28+.72*x,.25,1.04):clamp(.42+.58*x,.4,1.04);this.knA=strong?clamp(.12+.88*x,.15,1.02):clamp(.62+.38*x,.6,1.02)}
+  step(){const c=this.c,cfg=this.cfg,w=this.w[this.day],soil=this.soil,sys=this.sys,Ea=cfg.ie/100,yr=c.tree?treeSize(c.age).root:1,fwi=cfg.ifw/100*yr,dTT=Math.max(0,Math.min(c.Tc,w.Tx)/2+Math.min(c.Tc,Math.max(c.Tb,w.Tn))/2-c.Tb);
+    const TT=Math.max(0,this.TT),up=this.TT>0||c.tree;const TAW=soil.aw*this.Zr,ks=clamp((TAW-this.Dr)/((1-c.p)*TAW),0,1),ke=clamp((TAW-this.Dr)/((1-c.p*.55)*TAW),0,1)**1.2;
+    const keep=c.tree&&this.gk&&this.light&&TT>330&&this.day-this.lightDay<this.li;const G=keep?null:up?buildGeom(this.plants,TT,cfg.kn):new Geom(),geom=keep?this.gk:G.done();let R=null,Es=0;const nP=this.plants.length;
     if(up&&geom.leafN){let map=null;
-      if(!this.light||this.day-this.lightDay>=this.li){const t0=performance.now();this.light=traceLight(geom,w,this.trace);this.lightDay=this.day;if(performance.now()-t0>260)this.li=Math.max(this.li,7);this.lightArea=new Float32Array(geom.leafN);let sA=0;for(let i=0;i<geom.leafN;i++)sA+=geom.leaf[i*LT]/this.area;this.light.LA=sA;G.objs.forEach((l,i)=>{l.lt=i;l.v=this.light.dif[i]/(geom.leaf[i*LT]/this.area);this.lightArea[i]=geom.leaf[i*LT]})}
-      else{map=new Int32Array(geom.leafN);map.area=new Float32Array(geom.leafN);G.objs.forEach((l,i)=>{map[i]=l.lt;map.area[i]=l.lt<0?geom.leaf[i*LT]:this.lightArea[l.lt]})}
+      if(!this.light||this.day-this.lightDay>=this.li){const t0=performance.now();this.light=traceLight(geom,w,this.trace);this.lightDay=this.day;if(c.tree)this.gk=geom;if(performance.now()-t0>260&&!cfg.fixLi){this.li=Math.max(this.li,7);Season.slow=true}this.lightArea=new Float32Array(geom.leafN);let sA=0;for(let i=0;i<geom.leafN;i++)sA+=geom.leaf[i*LT]/this.area;this.light.LA=sA;G.objs.forEach((l,i)=>{l.lt=i;l.v=this.light.dif[i]/(geom.leaf[i*LT]/this.area);this.lightArea[i]=geom.leaf[i*LT]})}
+      else if(G){map=new Int32Array(geom.leafN);map.area=new Float32Array(geom.leafN);G.objs.forEach((l,i)=>{map[i]=l.lt;map.area[i]=l.lt<0?geom.leaf[i*LT]:this.lightArea[l.lt]})}
       R=canopyDay(c,geom,w,this.light,cfg,ks,this.area,nP,false,map);Es=R.Es}
     else{const De=4098*es(w.Tm)/(w.Tm+237.3)**2;Es=.75*(w.Rs*.8-3)*De/(De+.0665)/2.45}
     /* soil evaporation from the wetted surface */
-    const Kr=clamp((soil.tew-this.De)/(soil.tew-soil.rew),0,1),fw=w.P>3||this.rainDays>0?1:.4;this.rainDays=w.P>3?3:(this.rainDays||0)-1;Es=Math.max(0,Es)*Kr*fw;const T=R?Math.min(R.T,Math.max(0,TAW-this.Dr)):0;
-    /* irrigation every third day replaces a set share of crop water use */
-    const Kc=.15+1.0*(1-Math.exp(-.7*(R?R.LAI:0)));this.irrNeed+=Math.max(T+Es,w.ETo*Kc)-w.P*.8;this.irrNeed=Math.max(0,this.irrNeed);let I=0;if(this.day%3===2&&this.irrNeed>0&&this.TT<c.TTmat*.93){I=this.irrNeed*cfg.irr/100;this.irrNeed=0}
-    this.Dr+=T+Es-w.P-I;let dr=0;if(this.Dr<0){dr=-this.Dr;this.Dr=0}this.Dr=Math.min(this.Dr,TAW);this.De=clamp(this.De+Es/Math.max(.4,fw)-w.P-I/.4,0,soil.tew);
+    const Kr=clamp((soil.tew-this.De)/(soil.tew-soil.rew),0,1),fw=w.P>3||this.rainDays>0?1:fwi;this.rainDays=w.P>3?3:(this.rainDays||0)-1;Es=Math.max(0,Es)*Kr*fw;const T=R?Math.min(R.T,Math.max(0,TAW-this.Dr)):0;
+    /* irrigation: I is stored in the root zone, Gr is applied to the field */
+    const Kc=.15*yr+1.0*(1-Math.exp(-.7*(R?R.LAI:0)));this.irrNeed+=Math.max(T+Es,w.ETo*Kc)-w.P*.8;this.irrNeed=Math.max(0,this.irrNeed);let I=0,Gr=0;const day=this.day,sg=(c.tree?(TT<c.TTsp-250?cfg.s1:TT<c.TThar-200?cfg.s2:cfg.s3):TT<c.TTfl?cfg.s1:TT<c.TTfl+.35*(c.TTmat-c.TTfl)?cfg.s2:cfg.s3)/100,open=day>=cfg.i0&&this.TT<c.TTmat*cfg.ic/100;
+    if(cfg.im==='replace'){if(day%cfg.iv===cfg.iv-1&&this.irrNeed>0&&open){I=this.irrNeed*cfg.irr/100*sg;this.irrNeed=0}}
+    else if(cfg.im==='trigger'){const dn=this.Dr+T+Es-w.P;if(open&&sg>0&&dn>=cfg.tr/100*TAW)I=Math.max(0,dn)*cfg.rf/100*sg}
+    else if(cfg.im==='fixed'){if(open&&(day-cfg.i0)%cfg.iv===0)Gr=cfg.fd*sg}
+    else if(cfg.im==='custom')for(const e of cfg.ev)if(e[0]===day)Gr+=e[1];
+    if(I>0)Gr=I/Ea;else I=Gr*Ea;
+    this.Dr+=T+Es-w.P-I;let dr=0;if(this.Dr<0){dr=-this.Dr;this.Dr=0}this.Dr=Math.min(this.Dr,TAW);this.De=clamp(this.De+Es/Math.max(fwi,fw)-w.P-I/fwi,0,soil.tew);const DP=dr+(Gr-I)*sys.dp;
     /* carbon: each plant grows on its own assimilate */
     const q10=Math.pow(2,(w.Tm-25)/10);let sum={leaf:0,stem:0,root:0,fruit:0};
-    if(up)for(const P of this.plants){const m=P.dm,fF=TT>c.TTfl?c.fFmax*clamp((TT-c.TTfl)/(c.TTmat*c.ramp),0,1):0,act=TT>c.TTfl?lerp(1,.45,clamp((TT-c.TTfl)/(c.TTmat-c.TTfl),0,1)):1;
+    if(c.tree)for(const P of this.plants){const m=P.dm,Rm=(m.leaf*.012+m.fruit*(TT<c.TThar?.006:0)+m.stem*.0011+m.root*.002)*q10,Ag=(R?R.A[P.i]:0)*30;P.daily((Ag-Rm)*.63,dTT,TT,ke,this.knA,ks);const a=this.area;sum.leaf+=m.leaf/a;sum.stem+=(m.stem-P.wood0)/a;sum.root+=(m.root-P.root0)/a;sum.fruit+=m.fruit/a}
+    else if(up)for(const P of this.plants){const m=P.dm,fF=TT>c.TTfl?c.fFmax*clamp((TT-c.TTfl)/(c.TTmat*c.ramp),0,1):0,act=TT>c.TTfl?lerp(1,.45,clamp((TT-c.TTfl)/(c.TTmat-c.TTfl),0,1)):1;
       const Rm=(m.leaf*.013+m.stem*.011+m.root*.011+m.fruit*c.rmF)*q10*act,Ag=(R?R.A[P.i]:0)*30;let S=(Ag-Rm)*lerp(.73,c.conv,fF);const sd=Math.min(P.seed,c.seed*.1);P.seed-=sd;S+=sd;
       const{dem,exp}=P.develop(dTT,TT,ke,this.knA);if(S<0){m.stem=Math.max(.01,m.stem+S);S=0}
       const fr=Math.max(.04,c.fr0*(1-TT/(c.TTfl*1.3)))*(1+.5*(1-ks)),ab=S*(1-Math.min(.6,fr)),lf=Math.min(dem,ab*(1-fF)*.74),fruit=ab*fF,rem=fF>0?m.stem*.005*fF/c.fFmax:0;
       m.root+=S*Math.min(.6,fr);m.leaf+=lf;m.fruit+=fruit+rem;m.stem+=ab-lf-fruit-rem;P.expand(exp,dem>0?clamp(lf/dem,0,1):1,dTT,TT,ks,.07);for(const k in sum)sum[k]+=m[k]/this.area}
-    this.Zr=lerp(.3,c.Zr,clamp(TT/(c.TTfl*1.05),0,1));Object.assign(this.cum,{T:this.cum.T+T,E:this.cum.E+Es,I:this.cum.I+I,P:this.cum.P+w.P,ETo:this.cum.ETo+w.ETo,par:this.cum.par+(R?R.parA:0)});
+    const Z1=c.tree?this.Zr:Math.max(this.Zr,lerp(.3,c.Zr,clamp(TT/(c.TTfl*1.05),0,1))),dZ=(Z1-this.Zr)*soil.aw;this.Dr+=dZ*(1-cfg.t0/100);this.addW+=dZ*cfg.t0/100;this.Zr=Z1;this.need=c.tree?(sum.fruit*18+sum.leaf*25+Math.max(0,sum.stem)*4)/100:null;const Nd=this.nitrogen(day,(sum.leaf+sum.stem+sum.fruit)/100,Gr,DP,w,TAW,up);Object.assign(this.cum,{T:this.cum.T+T,E:this.cum.E+Es,I:this.cum.I+I,G:this.cum.G+Gr,DP:this.cum.DP+DP,P:this.cum.P+w.P,ETo:this.cum.ETo+w.ETo,par:this.cum.par+(R?R.parA:0)});
     const bio=sum.leaf+sum.stem+sum.fruit;
-    this.days.push({d:this.day,doy:w.doy,TT,geom,w,ks,ke,beta:ks,LAI:R?R.LAI:0,H:up?geom.h:0,T,Es,I,P:w.P,ETo:w.ETo,A:R?R.hA.reduce((a,b)=>a+b,0)*.0036:0,fI:R?R.parI/R.parIn:0,Dr:this.Dr,TAW,aw:(1-this.Dr/(soil.aw*this.Zr))*100,bio,dm:sum,cumT:this.cum.T,cumET:this.cum.T+this.cum.E,cumI:this.cum.I,cumP:this.cum.P,parA:R?R.parA:0,close:R?R.close/R.parIn:1,yield:sum.fruit*c.yf/c.ydry/100});
+    this.days.push({d:this.day,doy:w.doy,TT,geom,w,ks,ke,beta:ks,LAI:R?R.LAI:0,H:up?geom.h:0,T,Es,I,G:Gr,DP,P:w.P,kn:cfg.nm==='budget'?Nd.kn:this.kn,N:Nd,cumG:this.cum.G,cumDP:this.cum.DP,ETo:w.ETo,A:R?R.hA.reduce((a,b)=>a+b,0)*.0036:0,fI:R?R.parI/R.parIn:0,Dr:this.Dr,TAW,aw:(1-this.Dr/(soil.aw*this.Zr))*100,bio,dm:sum,cumT:this.cum.T,cumET:this.cum.T+this.cum.E,cumI:this.cum.I,cumP:this.cum.P,parA:R?R.parA:0,close:R?R.close/R.parIn:1,yield:sum.fruit*c.yf/c.ydry/100});
     this.TT+=dTT;this.day++;if(this.TT>=c.TTmat||this.day>=258)this.done=true;return this.days[this.days.length-1]}
+  /* daily nitrogen balance, kg/ha; W is shoot dry matter, t/ha */
+  nitrogen(day,W,Gr,DP,w,TAW,up){const c=this.cfg,s=this.Ns,kn=this.kn;if(c.nm!=='budget')return null;
+    const m=c.nmn*Math.pow(2,(w.Tm-20)/10);s.min+=m;s.pool+=m;const wn=Gr*c.nw*.01;s.wat+=wn;s.pool+=wn;
+    for(const[k,a,b,kg]of s.na){const e=k==='fert'?Math.max(a,b):a;if(day<a||day>e)continue;const q=kg/(e-a+1),l=NMETH[k].loss;s.app+=q;s.loss+=q*l;s.pool+=q*(1-l)}
+    const lv=s.pool*clamp(DP/(DP+1.8*Math.max(20,TAW)),0,.9);s.pool-=lv;s.leach+=lv;
+    if(up&&W>0){const nc=this.need??ncrit(c.crop,W)*W*10,need=Math.max(0,1.08*nc-s.crop);let u=Math.min(need,s.pool*.14*lerp(.35,1,clamp(this.Zr/this.c.Zr,0,1)),7);if(c.crop==='soybean'){const f=Math.max(0,need-u)*.95;s.fix+=f;s.crop+=f}
+      s.pool-=u;s.up+=u;s.crop+=u;const nni=clamp(s.crop/Math.max(1e-6,nc),0,1.15);s.nni=lerp(s.nni,nni,.25);this.setN(Math.min(1.05,s.nni),1)}
+    return{kn,pool:s.pool,crop:s.crop,nni:s.nni,leach:s.leach,app:s.app,loss:s.loss,min:s.min,fix:s.fix,wat:s.wat}}
 }
 
 /* ---------- WebGL2 renderer. The same organ meshes are used for the picture and for tracing light. ---------- */
@@ -410,6 +536,7 @@ layout(location=1) in vec3 iP; layout(location=2) in vec3 iF; layout(location=3)
 layout(location=4) in vec4 iS; layout(location=5) in vec3 iM; layout(location=6) in vec4 iC;
 void organ(out vec3 P,out vec3 Nn){
   vec3 f=iF,n=iN,sd=normalize(cross(f,n));float L=iS.x,W=iS.y,k=iS.z,u=aM.x;
+  if(uKind>=8){float g=uKind==9?iS.w:1.;P=iP+L*(f*aM.x+(sd*aM.y+n*aM.z)*mix(.35,1.,g));Nn=n;return;}
   if(uKind==6){float r=.5*W*sin(3.14159*u),c=cos(aM.z),s=sin(aM.z);P=iP+f*(L*.5*(1.-cos(3.14159*u)))+(sd*c+n*s)*r;
     Nn=normalize(-f*cos(3.14159*u)/max(L,1e-4)+(sd*c+n*s)*sin(3.14159*u)/max(W,1e-4));return;}
   float a=k*u,x,z;if(abs(k)<.001){x=L*u;z=0.;}else{x=L*sin(a)/k;z=L*(1.-cos(a))/k;}
@@ -426,6 +553,9 @@ function makeGL(canvas){
   /* meshes */
   const mesh=(k,hi)=>{const V=[],I=[];
     if(k==='tube'||k==='ball'){const nu=k==='tube'?(hi?3:2):(hi?9:4),na=hi?(k==='ball'?12:5):k==='ball'?5:3;for(let i=0;i<=nu;i++)for(let j=0;j<=na;j++)V.push(i/nu,0,j/na*2*Math.PI);for(let i=0;i<nu;i++)for(let j=0;j<na;j++){const a=i*(na+1)+j,b=a+na+1;I.push(a,b,a+1,a+1,b,b+1)}}
+    else if(k==='spray'){for(const l of SPRAY){const at=(u,w,z)=>{const q=add(add(add(l.b,l.d,l.L*u),l.s,l.W*w),l.m,l.L*z);V.push(q[0],q[1],q[2])},a=V.length/3;if(hi){at(0,0,0);at(.35,.5,.05);at(.35,-.5,.05);at(.35,0,0);at(.72,.36,.02);at(.72,-.36,.02);at(.72,0,-.03);at(1,0,-.10);I.push(a,a+1,a+3,a,a+3,a+2,a+3,a+1,a+4,a+3,a+4,a+6,a+3,a+6,a+5,a+3,a+5,a+2,a+6,a+4,a+7,a+6,a+7,a+5)}
+        else{const w=LEAFK;at(0,0,0);at(.45,w,0);at(1,0,-.05);at(.45,-w,0);I.push(a,a+1,a+2,a,a+2,a+3)}}}
+    else if(k==='bloom'){const r=rng(5);for(let i=0;i<15;i++){const az=i*2.4,c=[.04+.92*i/14,.055*Math.cos(az),.055*Math.sin(az)],d=norm([.3*(r()-.3),Math.cos(az),Math.sin(az)]),s=norm(cross(d,[1,.2,.1])),m=cross(d,s),R=.052+.014*r(),a=V.length/3;V.push(c[0],c[1],c[2]);const np=hi?10:5;for(let j=0;j<np;j++){const t=j/np*6.283,q=hi?(j%2?.62:1):.9,p=add(add(add(c,s,Math.cos(t)*R*q),m,Math.sin(t)*R*q),d,R*.35);V.push(p[0],p[1],p[2])}for(let j=0;j<np;j++)I.push(a,a+1+j,a+1+(j+1)%np)}}
     else if(k==='palm'){const n=hi?PALM*6:PALM*2,R=palmRing(n),s=Math.sqrt(polyA(palmRing(PALM*24))/polyA(R)),nr=hi?2:1;V.push(0,0,1);for(let j=1;j<=nr;j++)for(const p of R){const q=j/nr,x=p[0]*s*q,y=p[1]*s*q;V.push(x,y/palmY,1)}
       for(let i=0;i<n;i++){const a=1+i,b=1+(i+1)%n;I.push(0,a,b);if(hi)I.push(a,a+n,b,b,a+n,b+n)}}
     else{const nu=hi?(k==='grass'?14:k==='lobed'?10:k==='petal'?4:9):(k==='grass'?7:k==='lobed'?3:k==='petal'?2:5),nv=hi&&k!=='petal'&&k!=='lobed'?4:2;let sc=1;const w=[];for(let i=0;i<=nu;i++)w.push(PROFILE[k](i/nu));{let s=0;for(let i=0;i<nu;i++)s+=(w[i]+w[i+1])/2/nu;sc=shapeArea[k]/s}
@@ -462,13 +592,14 @@ function makeGL(canvas){
    vec3 tone(vec3 c){return pow(clamp(c/(1.+c*.22),0.,1.),vec3(1./2.2));}
    vec3 fog(vec3 c,float d){return mix(c,uFog,1.-exp(-pow(d/uFade,2.5)));}`;
   const PC=prog(ORGAN+`uniform mat4 uVP;uniform vec2 uOff;uniform float uOnly;uniform sampler2D uVal;uniform int uMode;out vec3 vP,vN,vC;out vec2 vU;flat out float vId,vAux,vTex;
-   void main(){vec3 P,N;organ(P,N);P+=vec3(uOff,0.);vP=P;vN=N;vU=aM.xy;vId=iM.y;vAux=iC.a;vTex=iM.x;vC=iC.rgb;if(uMode>0){int i=int(iM.y+.5);vC=(uKind==5||uKind==6)?vec3(.52,.53,.50):uKind==4?iC.rgb:texelFetch(uVal,ivec2(i%512,i/512),0).rgb;}
+   void main(){vec3 P,N;organ(P,N);P+=vec3(uOff,0.);vP=P;vN=N;vU=aM.xy;vId=iM.y;vAux=iC.a;vTex=iM.x;vC=iC.rgb;if(uMode>0){int i=int(iM.y+.5);vC=(uKind==5||uKind==6)?vec3(.52,.53,.50):(uKind==4||uKind==9)?iC.rgb:texelFetch(uVal,ivec2(i%512,i/512),0).rgb;}
     gl_Position=uVP*vec4(P,1.);if(uOnly>=0.&&abs(iM.z-uOnly)>.5)gl_Position=vec4(9.,9.,9.,1.);}`,
    SHADE+`uniform int uKind,uMode;uniform float uTop,uSel;in vec3 vP,vN,vC;in vec2 vU;flat in float vId,vAux,vTex;out vec4 o;
-   void main(){vec3 V=normalize(uEye-vP),N=normalize(vN);vec3 c=vC;bool leaf=uKind<5||uKind==7;if(dot(N,V)<0.&&!leaf)N=-N;
+   void main(){vec3 V=normalize(uEye-vP),N=normalize(vN);if(uKind>=8)N=normalize(cross(dFdx(vP),dFdy(vP)));vec3 c=vC;bool leaf=uKind<5||uKind>=7;if(dot(N,V)<0.&&!leaf)N=-N;
     if(uMode==0){c=pow(c,vec3(1.9))*1.12;
      if(uKind==0){float m=smoothstep(.10,.02,abs(vU.y));c*=.92+.12*sin(vU.y*46.);c=mix(c,vec3(.42,.52,.26),m*.55*(1.-vAux));}
      else if(uKind==7){float a=atan(vU.y*.42,vU.x),r=length(vec2(vU.x,vU.y*.42)),t=abs(fract(a/6.28318*7.+.5)-.5)/7.*6.28318*r,m=smoothstep(.016,.004,t),l=pow(abs(sin((r*9.-t*9.)*3.14159)),16.);c=mix(c,c*1.8+.03,max(m*.85,l*.35)*(1.-vAux));}
+     else if(uKind==9)c=sqrt(c)*.95;
      else if(uKind<4){float m=smoothstep(.07,.0,abs(vU.y)),l=pow(abs(sin((vU.x*8.-abs(vU.y)*1.7)*3.14159)),14.);c=mix(c,c*1.7+.02,max(m*.75,l*.38)*(1.-vAux));}
      else if(uKind==6&&vTex>3.5){float r=length(vec2(sin(vU.x*3.14159)));c*=.75+.5*abs(sin(vU.x*70.));}
      else if(uKind==6&&vTex>2.5)c*=.72+.4*abs(sin(vU.x*30.));}
@@ -481,7 +612,7 @@ function makeGL(canvas){
     if(uMode>0){L=c*(.62+.38*(leaf?abs(vs):vs))*(.86+.14*sh);}
     if(uSel>0.&&abs(vId-uSel)<.5)L=mix(L,vec3(1.,.25,.12),.75);
     o=vec4(tone(fog(L,length(uEye-vP))),1.);}`);
-  const PG=prog(`uniform mat4 uVP;uniform vec2 uC;out vec3 vP;void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;vP=vec3(uC+q*60.,0.);gl_Position=uVP*vec4(vP,1.);}`,
+  const PG=prog(`uniform mat4 uVP;uniform vec2 uC;out vec3 vP;void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;vP=vec3(uC+q*500.,0.);gl_Position=uVP*vec4(vP,1.);}`,
    SHADE+`uniform float uRow,uWet,uBed,uMode2;in vec3 vP;out vec4 o;
    float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
    float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -499,7 +630,7 @@ function makeGL(canvas){
   const look=(e,t,up)=>{const z=norm(add(e,t,-1)),x=norm(cross(up,z)),y=cross(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1])};
   const persp=(f,a,n,r)=>{const t=1/Math.tan(f/2);return new Float32Array([t/a,0,0,0,0,t,0,0,0,0,(r+n)/(n-r),-1,0,0,2*r*n/(n-r),0])};
   const inv=m=>{const a=Array.from(m),r=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];for(let i=0;i<4;i++){let p=i;for(let j=i;j<4;j++)if(Math.abs(a[j*4+i])>Math.abs(a[p*4+i]))p=j;for(let k=0;k<4;k++){[a[i*4+k],a[p*4+k]]=[a[p*4+k],a[i*4+k]];[r[i*4+k],r[p*4+k]]=[r[p*4+k],r[i*4+k]]}const d=a[i*4+i];for(let k=0;k<4;k++){a[i*4+k]/=d;r[i*4+k]/=d}for(let j=0;j<4;j++)if(j!==i){const f=a[j*4+i];for(let k=0;k<4;k++){a[j*4+k]-=f*a[i*4+k];r[j*4+k]-=f*r[i*4+k]}}}return new Float32Array(r)};
-  const camera=(cam,w,h)=>{const ce=Math.cos(cam.el),e=[cam.t[0]+cam.d*ce*Math.sin(cam.az),cam.t[1]+cam.d*ce*Math.cos(cam.az),Math.max(.03,cam.t[2]+cam.d*Math.sin(cam.el))];return{e,vp:mul(persp(.72,w/h,Math.max(.01,cam.d*.02),90),look(e,cam.t,[0,0,1]))}};
+  const camera=(cam,w,h)=>{const ce=Math.cos(cam.el),e=[cam.t[0]+cam.d*ce*Math.sin(cam.az),cam.t[1]+cam.d*ce*Math.cos(cam.az),Math.max(.03,cam.t[2]+cam.d*Math.sin(cam.el))];return{e,vp:mul(persp(.72,w/h,Math.max(.01,cam.d*.02),Math.max(400,cam.d*8)),look(e,cam.t,[0,0,1]))}};
   const offs=(s)=>{const o=[];for(let i=-s.cx;i<=s.cx;i++)for(let j=-s.cy;j<=s.cy;j++)o.push([i*s.Lx,j*s.Ly]);return o};
   const render=(g,s)=>{upload(g);const w=canvas.width,h=canvas.height,O=offs(s);const{e,vp}=camera(s.cam,w,h),up=s.sun[2],day=clamp(up*3.2+.12,0,1);
     const dir=up>.03?clamp(up*4,0,1)*1.55*s.beam:0,amb=.16+.62*day,fog=mix3([.10,.13,.20],mix3([.86,.70,.52],[.74,.82,.88],clamp(up*2.6,0,1)),day),zen=mix3([.03,.05,.11],[.20,.42,.72],day);
@@ -521,6 +652,7 @@ function makeGL(canvas){
   return{gl,trace,render,pick,setVals,M,tris}}
 /* CPU copy of the organ shader, for mesh export */
 function organVertex(kind,I,o,m){const f=[I[o+3],I[o+4],I[o+5]],n=[I[o+6],I[o+7],I[o+8]],sd=norm(cross(f,n)),p=[I[o],I[o+1],I[o+2]],L=I[o+9],W=I[o+10],k=I[o+11],q=I[o+12],wv=I[o+13],u=m[0];
+  if(kind==='spray'||kind==='bloom')return add(p,inFrame(m,f,sd,n),L);
   if(kind==='ball'){const r=.5*W*Math.sin(Math.PI*u);return add(add(add(p,f,L*.5*(1-Math.cos(Math.PI*u))),sd,Math.cos(m[2])*r),n,Math.sin(m[2])*r)}
   const b=bend(p,f,n,L,k,u);if(kind==='tube'){const r=.5*W*lerp(1,q,u);return add(add(b.p,sd,Math.cos(m[2])*r),b.n,Math.sin(m[2])*r)}
   const s=m[1]*m[2];return add(add(b.p,sd,s*W*.5*Math.cos(q)),b.n,Math.abs(s)*W*.5*Math.sin(q)+wv*W*.5*Math.sin(u*21+p[0]*90)*m[1]*m[1]*m[2])}
@@ -529,22 +661,24 @@ function organVertex(kind,I,o,m){const f=[I[o+3],I[o+4],I[o+5]],n=[I[o+6],I[o+7]
 const $=id=>document.getElementById(id),canvas=$('gl'),phone=matchMedia('(max-width:820px)').matches||/Mobi|Android|iPhone/.test(navigator.userAgent);
 let G=null,gerr='';try{G=makeGL(canvas)}catch(e){gerr=String(e.message||e)}
 const f1=(x,d=1)=>x==null||!isFinite(x)?'–':x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
-const SL=[['row','Row spacing','m',.15,2,.01,2],['plant','Plant spacing in row','m',.03,.8,.005,3],['az','Row direction','° from north',0,175,5,0],['irr','Irrigation','% of crop water use',0,120,5,0],['N','Nitrogen supply','% of need',20,120,5,0],['ca','CO₂','ppm',300,900,5,0],['dT','Warming','°C',-3,6,.5,1],['seed','Plant variation','seed',1,50,1,0]];
+const SL=[['row','Row spacing','m',.15,2,.01,2],['plant','Plant spacing in row','m',.03,.8,.005,3],['az','Row direction','° from north',0,175,5,0],['ca','CO₂','ppm',300,900,5,0],['dT','Warming','°C',-3,6,.5,1],['seed','Plant variation','seed',1,50,1,0]];
 const RAMP={Q:[[40,20,70],[60,82,139],[33,144,141],[94,201,98],[253,231,37]],T:[[49,54,149],[116,173,209],[245,240,190],[244,130,70],[165,0,38]]};RAMP.A=RAMP.E=RAMP.g=RAMP.sun=RAMP.Q;
 const INFO={Q:['Absorbed PAR','µmol m⁻² s⁻¹',0],A:['Net photosynthesis','µmol m⁻² s⁻¹',1],E:['Transpiration','mmol m⁻² s⁻¹',1],T:['Leaf temperature','°C',1],g:['Stomatal conductance','mol m⁻² s⁻¹',2],sun:['Sunlit fraction','',2]};
-let cfg={},S=null,prev=null,cur=0,hour=5,mode='0',show='field',tab='setup',playing=false,token=0,detail=null,dDay=-1,sel=0,selUid=null,dirty=true,wx=null,running=false,expH=1;
+const clone=o=>JSON.parse(JSON.stringify(o));let ppSets={},cfg={},S=null,prev=null,cur=0,hour=5,mode='0',show='field',tab='setup',playing=false,token=0,detail=null,dDay=-1,sel=0,selUid=null,dirty=true,wx=null,running=false,expH=1;
 const cam={az:2.5,el:.2,d:5,t:[0,0,.4]};
 /* ---- setup controls ---- */
 const opt=(o)=>Object.entries(o).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');$('crop').innerHTML=opt(CROPS);$('site').innerHTML=opt(SITES);$('soil').innerHTML=opt(SOILS);
 const doyDate=d=>{const t=new Date(2026,0,d);return`2026-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`},dateDoy=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round((new Date(2026,m-1,d,12)-new Date(2026,0,1,12))/864e5)+1},nice=d=>new Date(2026,0,d).toLocaleDateString('en-US',{month:'short',day:'numeric'});
 $('sl').innerHTML=SL.map(([k,n,u,a,b,s])=>`<label class="one"><span>${n} <b id="v-${k}"></b> ${u}</span><input type="range" id="i-${k}" min="${a}" max="${b}" step="${s}"></label>`).join('');
 /* field size changes only the totals, so the season is not run again */
-function fieldNote(){const F=fieldOf(cfg);$('fn').textContent=`${F.ha<.1?f1(F.ha*1e4,0)+' m²':f1(F.ha,2)+' ha ('+f1(F.ha*2.47105,2)+' acres)'}, ${F.rows.toLocaleString('en-US')} row${F.rows>1?'s':''}, ${F.plants.toLocaleString('en-US')} plants`}
+function fieldNote(){const F=fieldOf(cfg);$('fn').textContent=`${F.ha<.1?f1(F.ha*1e4,0)+' m²':f1(F.ha,2)+' ha ('+f1(F.ha*2.47105,2)+' acres)'}, ${F.rows.toLocaleString('en-US')} row${F.rows>1?'s':''}, ${F.plants.toLocaleString('en-US')} ${CROPS[cfg.crop].tree?'trees':'plants'}`}
 for(const k of['fw','fl']){$(k).oninput=e=>{const v=parseFloat(e.target.value);if(v>=2&&v<=1000){cfg[k]=v;if(S)S.cfg[k]=v;fieldNote();panels()}};$(k).onchange=e=>{const v=parseFloat(e.target.value);cfg[k]=isFinite(v)?clamp(v,2,1000):cfg[k];e.target.value=cfg[k];if(S)S.cfg[k]=cfg[k];fieldNote();panels()}}
-function defaults(crop){const c=CROPS[crop];cfg={fw:cfg.fw||100,fl:cfg.fl||100,crop,site:cfg.site||'davis',soil:cfg.soil||'loam',doy:c.plantDoy,row:c.row,plant:c.plant,az:0,irr:100,N:100,ca:425,dT:0,seed:7};sync()}
-function sync(){for(const k of['crop','site','soil'])$(k).value=cfg[k];$('date').value=doyDate(cfg.doy);for(const[k,,,,,,d]of SL){$('i-'+k).value=cfg[k];$('v-'+k).textContent=f1(cfg[k],d)}$('fw').value=cfg.fw;$('fl').value=cfg.fl;fieldNote()}
+function defaults(crop){const c=CROPS[crop],keep={};for(const k in MG0)keep[k]=cfg[k]??MG0[k];const age=cfg.age||8;cfg={...keep,age,pp:{...(ppSets[crop]||{})},na:cfg.crop===crop&&cfg.na?cfg.na:nplan(crop,age),fw:cfg.fw||100,fl:cfg.fl||100,crop,site:cfg.site||'davis',soil:cfg.soil||'loam',doy:c.plantDoy,row:c.row,plant:c.plant,az:0,ca:425,dT:0,seed:7};sync()}
+/* trees need wider spacing, an age, and a season that starts in dormancy */
+function treeUI(){const t=!!CROPS[cfg.crop].tree;$('agel').hidden=!t;$('age').value=cfg.age;$('v-age').textContent=cfg.age;$('datel').textContent=t?'Season start (dormant)':'Planting date';for(const[k,a,b,s]of t?[['row',4,9,.1],['plant',2,8,.1]]:[['row',.15,2,.01],['plant',.03,.8,.005]]){const e=$('i-'+k);e.min=a;e.max=b;e.step=s}if(t){const z=treeSize(cfg.age);$('agen').textContent=`Tree about ${f1(z.H,1)} m tall, trunk ${f1(z.dbh*100,0)} cm. ${z.bear<=0?'Not bearing yet.':z.bear<1?`Bearing about ${f1(z.bear*100,0)}% of a mature crop for its leaf area.`:'Full bearing.'}`}}
+function sync(){treeUI();for(const k of['crop','site','soil'])$(k).value=cfg[k];$('date').value=doyDate(cfg.doy);for(const[k,,,,,,d]of SL){$('i-'+k).value=cfg[k];$('v-'+k).textContent=f1(cfg[k],d)}$('fw').value=cfg.fw;$('fl').value=cfg.fl;fieldNote();summary()}
 for(const[k,,,,,,d]of SL){$('i-'+k).oninput=e=>{cfg[k]=+e.target.value;$('v-'+k).textContent=f1(cfg[k],d);fieldNote()};$('i-'+k).onchange=()=>run()}
-$('crop').onchange=e=>{defaults(e.target.value);prev=null;S=null;run()};$('site').onchange=e=>{cfg.site=e.target.value;run()};$('soil').onchange=e=>{cfg.soil=e.target.value;run()};$('date').onchange=e=>{if(e.target.value){cfg.doy=dateDoy(e.target.value);run()}};$('run').onclick=()=>run();$('reset').onclick=()=>{defaults(cfg.crop);run()};
+$('crop').onchange=e=>{defaults(e.target.value);prev=null;S=null;run()};$('age').oninput=e=>{const old=JSON.stringify(nplan(cfg.crop,cfg.age))===JSON.stringify(cfg.na);cfg.age=+e.target.value;if(old)cfg.na=nplan(cfg.crop,cfg.age);treeUI();summary()};$('age').onchange=()=>run();$('site').onchange=e=>{cfg.site=e.target.value;run()};$('soil').onchange=e=>{cfg.soil=e.target.value;run()};$('date').onchange=e=>{if(e.target.value){cfg.doy=dateDoy(e.target.value);run()}};$('run').onclick=()=>run();$('reset').onclick=()=>{delete ppSets[cfg.crop];cfg={crop:cfg.crop,site:cfg.site,soil:cfg.soil,fw:cfg.fw,fl:cfg.fl};defaults(cfg.crop);run()};
 $('wx').onchange=async e=>{const f=e.target.files[0];if(!f)return;const L=(await f.text()).split(/\r?\n/).filter(x=>x.trim()),H=L[0].toLowerCase().split(/[,;\t]/).map(x=>x.trim().replace(/"/g,'')),ix=n=>H.findIndex(h=>h.startsWith(n)),c={date:ix('date'),Tx:ix('tmax'),Tn:ix('tmin'),RH:ix('rh'),u:ix('wind'),Rs:ix('rs'),P:ix('rain')};
   const miss=Object.entries(c).filter(([k,v])=>v<0&&k!=='P').map(x=>x[0]);if(miss.length){$('wxs').textContent='Missing columns: '+miss.join(', ').replace('Tx','tmax').replace('Tn','tmin').replace('RH','rh').replace('Rs','rs').replace(/\bu\b/,'wind')+'. Nothing was loaded.';return}
   const m={};let n=0;for(const l of L.slice(1)){const a=l.split(/[,;\t]/),q=/(\d{4})-(\d\d?)-(\d\d?)/.exec(a[c.date]);const r={};let ok=!!q;for(const k of['Tx','Tn','RH','u','Rs']){r[k]=parseFloat(a[c[k]]);ok=ok&&isFinite(r[k])&&r[k]>-60}r.P=c.P<0?0:parseFloat(a[c.P])||0;if(ok){m[dateDoy(`2026-${q[2]}-${q[3]}`)]=r;n++}}
@@ -553,20 +687,30 @@ $('wx').onchange=async e=>{const f=e.target.files[0];if(!f)return;const L=(await
 /* ---- season run ---- */
 const wait=()=>new Promise(r=>setTimeout(r,0));
 const lite=s=>({cfg:{...s.cfg},yname:s.c.yname,days:s.days.map(({geom,w,...d})=>d),cum:{...s.cum}});
-async function run(){const my=++token;playing=false;$('play').textContent='Play';if(S&&S.done)prev=lite(S);const full={...cfg};if(wx)full.weather=Array.from({length:260},(_,d)=>wx[(cfg.doy-1+d)%365+1]);
-  const s=new Season(full,window.__stub||G.trace(full.row*CROPS[cfg.crop].nr,full.plant*CROPS[cfg.crop].np,phone?224:288));S=s;detail=null;dDay=-1;sel=0;selUid=null;running=true;expH=s.c.Hmax;frame(true);let t0=performance.now(),last=0,cost=0;
-  while(!s.done){s.step();if(performance.now()-last>60+cost*2){cur=s.days.length-1;$('day').max=cur;$('day').value=cur;$('msg').textContent=`Growing ${s.c.name.toLowerCase()}: day ${cur}, ${s.days[cur].geom.leafN} leaves`;const a=performance.now();head();draw();cost=performance.now()-a;last=performance.now();await wait();if(my!==token)return}}
-  running=false;$('msg').textContent='';const D=s.days;let pk=0;D.forEach((d,i)=>{if(d.LAI>D[pk].LAI)pk=i});cur=cfg.crop==='tomato'?Math.round(D.length*.95)-1:cfg.crop==='sunflower'?Math.max(1,D.findIndex(d=>d.TT>s.c.TTfl+90)):cfg.crop==='wheat'?Math.max(1,D.findIndex(d=>d.TT>s.c.TTfl+330)):(q=>q?Math.max(1,D.findIndex(d=>d.TT>s.c.TTfl+q)):pk)({maize:250,sorghum:400,castor:430,safflower:170}[cfg.crop]);$('day').max=D.length-1;setDay(cur);console.log('run ms',Math.round(performance.now()-t0))}
-function frame(all){const s=S;cam.t=[s.Lx/2,s.Ly/2,expH*(show==='plant'?.5:show==='field'?.55:.38)];if(show==='plant'&&s.plants[plantIx()])cam.t=[s.plants[plantIx()].x,s.plants[plantIx()].y,expH*.5];if(all){const r=canvas.clientWidth/Math.max(1,canvas.clientHeight);cam.d=(show==='plant'?expH*1.75+.5:show==='plot'?Math.max(expH*1.9,Math.hypot(s.Lx,s.Ly)*1.5)+.5:expH*2.3+2)*(r<.9?1.12:1);cam.el=show==='field'?.36:.16;cam.az=show==='field'?3.45:2.6}dirty=true}
+const fullCfg=(c,w)=>{const f=clone(c);if(w)f.weather=Array.from({length:260},(_,d)=>w[(c.doy-1+d)%365+1]);return f},tracer=c=>window.__stub||G.trace(c.row*CROPS[c.crop].nr,c.plant*CROPS[c.crop].np,phone?224:288);
+async function run(){const my=++token;playing=false;$('play').textContent='Play';if(S&&S.done)prev=lite(S);const full=fullCfg(cfg,wx);keepState();
+  const s=new Season(full,tracer(full));S=s;detail=null;dDay=-1;sel=0;selUid=null;running=true;keepView();let t0=performance.now(),last=0,cost=0;
+  while(!s.done){s.step();if(performance.now()-last>60+cost*2){cur=s.days.length-1;$('day').max=cur;$('day').value=cur;$('msg').textContent=s.c.tree?`Growing a ${s.c.age}-year-old almond orchard: day ${cur}, about ${(s.days[cur].geom.leafN*26).toLocaleString('en-US')} leaves`:`Growing ${s.c.name.toLowerCase()}: day ${cur}, ${s.days[cur].geom.leafN} leaves`;const a=performance.now();head();draw();cost=performance.now()-a;last=performance.now();await wait();if(my!==token)return}}
+  running=false;$('msg').textContent='';const D=s.days;let pk=0;D.forEach((d,i)=>{if(d.LAI>D[pk].LAI)pk=i});cur=cfg.crop==='tomato'?Math.round(D.length*.95)-1:cfg.crop==='sunflower'?Math.max(1,D.findIndex(d=>d.TT>s.c.TTfl+90)):cfg.crop==='wheat'?Math.max(1,D.findIndex(d=>d.TT>s.c.TTfl+330)):(q=>q?Math.max(1,D.findIndex(d=>d.TT>s.c.TTfl+q)):pk)({maize:250,sorghum:400,castor:430,safflower:170,almond:1830}[cfg.crop]);$('day').max=D.length-1;setDay(cur);console.log('run ms',Math.round(performance.now()-t0))}
+/* blocks shown on each side of the simulated one. Fixed per crop, so the number of plants never changes while they grow. */
+const LAY={tomato:[1,phone?1:2],maize:[1,2],soybean:[1,phone?1:2],sunflower:[1,2],sorghum:[1,2],castor:[1,1],safflower:[1,2],wheat:[phone?1:2,2],almond:[1,phone?0:1]};
+let camKey='',touched=false,fitD=5,fitA=0;const asp0=()=>canvas.clientWidth/Math.max(1,canvas.clientHeight),viewKey=()=>[S.cfg.crop,S.cfg.row,S.cfg.plant].join();
+/* default view: the whole layout at full crop height, whatever the current size of the plants */
+function frame(){const s=S,H=CROPS[s.cfg.crop].Hmax,[cx,cy]=show==='field'?LAY[s.cfg.crop]:[0,0];let b=[-cx*s.Lx,(cx+1)*s.Lx,-cy*s.Ly,(cy+1)*s.Ly];if(show==='plant'){const p=s.plants[plantIx()],w=Math.max(.35,H*(s.c.tree?.5:.36));b=[p.x-w,p.x+w,p.y-w,p.y+w]}
+  expH=H;cam.t=[(b[0]+b[1])/2,(b[2]+b[3])/2,H*.45];cam.el=show==='field'?.5:show==='plot'?.3:.16;cam.az=show==='field'?3.5:2.6;const asp=canvas.clientWidth/Math.max(1,canvas.clientHeight),f=1/Math.tan(.36),ce=Math.cos(cam.el),z=[ce*Math.sin(cam.az),ce*Math.cos(cam.az),Math.sin(cam.el)],x=norm(cross([0,0,1],z)),y=cross(z,x),C=[];
+  for(const X of[b[0],b[1]])for(const Y of[b[2],b[3]])for(const Z of[0,H])C.push(add([X,Y,Z],cam.t,-1));const ok=d=>C.every(c=>{const w=d-dot(c,z);if(w<=.05)return false;const u=dot(c,x)*f/asp/w,v=dot(c,y)*f/w;return Math.abs(u)<.96&&v<.80&&v>-.94});
+  let lo=.2,hi=300;for(let k=0;k<40;k++){const m=(lo+hi)/2;if(ok(m))hi=m;else lo=m}cam.d=fitD=hi;fitA=asp;camKey=viewKey();touched=false;dirty=true}
+/* keep the view between runs; only a new crop, or a view nobody has moved, is framed again */
+function keepView(){const k=viewKey();if(k.split(',')[0]!==camKey.split(',')[0]||!touched&&k!==camKey)frame();dirty=true}
 const plantIx=()=>Math.floor(S.c.nr/2)*S.c.np+Math.floor(S.c.np/2);
-function scene(){const s=S,d=s.days[cur],o=d.w.h[hour],ext=phone?3.6:5.5;let cx=0,cy=0;if(show==='field'){cx=Math.min(12,Math.ceil(ext/s.Lx));cy=Math.min(16,Math.ceil(ext*1.25/s.Ly));const per=G.tris('lo'),cap=phone?1.8e6:5e6;while((2*cx+1)*(2*cy+1)*per>cap&&(cx>1||cy>1)){if(cx*s.Lx>cy*s.Ly)cx--;else cy--}}
-  return{cam,sun:o.v,beam:clamp(o.Rs?o.dir/o.Rs*1.2:0,.0,1),cx,cy,Lx:s.Lx,Ly:s.Ly,row:s.cfg.row,wet:clamp(1-s.days[cur].Dr/(s.days[cur].TAW*.8),0,1),mode:mode==='0'||!detail||dDay!==cur?0:1,only:show==='plant'?plantIx():-1,sel,fade:show==='field'?2.1*Math.max(6,cam.d+Math.min((cx+.5)*s.Lx,(cy+.5)*s.Ly)*1.15):60,budget:phone?1.2e6:3.5e6}}
+function scene(){const s=S,d=s.days[cur],o=d.w.h[hour],[cx,cy]=show==='field'?LAY[s.cfg.crop]:[0,0];
+  return{cam,sun:o.v,beam:clamp(o.Rs?o.dir/o.Rs*1.2:0,.0,1),cx,cy,Lx:s.Lx,Ly:s.Ly,row:s.cfg.row,wet:clamp(1-s.days[cur].Dr/(s.days[cur].TAW*.8),0,1),mode:mode==='0'||!detail||dDay!==cur?0:1,only:show==='plant'?plantIx():-1,sel,fade:show==='field'?3.4*Math.max(6,cam.d+Math.min((cx+.5)*s.Lx,(cy+.5)*s.Ly)*1.15):60,budget:phone?1.2e6:3.5e6}}
 function draw(){if(!S||!S.days[cur])return;const r=Math.min(devicePixelRatio||1,phone?1.75:2),w=Math.max(2,Math.round(canvas.clientWidth*r)),h=Math.max(2,Math.round(canvas.clientHeight*r));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}G.render(S.days[cur].geom,scene());$('view').className=S.days[cur].w.h[hour].v[2]<.02?'night':'';dirty=false}
 let lastPlay=0;function loop(t){if(playing&&S&&!running&&t-lastPlay>70){lastPlay=t;if(cur>=S.days.length-1){playing=false;$('play').textContent='Play';settle()}else{cur++;$('day').value=cur;head();dirty=true}}if(dirty&&!running)draw();requestAnimationFrame(loop)}
 
 /* ---- selected day: hourly leaf physiology ---- */
 let dt=0;function setDay(i){cur=clamp(i,0,S.days.length-1);$('day').value=cur;head();dirty=true;clearTimeout(dt);dt=setTimeout(settle,running?0:130)}
-function settle(){if(!S||running||playing||dDay===cur)return;const d=S.days[cur];if(!d.geom.leafN){detail=null;dDay=cur;panels();return}const tr=G.trace(S.Lx,S.Ly,phone?384:512),lt=traceLight(d.geom,d.w,tr);detail=canopyDay(S.c,d.geom,d.w,lt,S.cfg,d.beta,S.area,S.plants.length,true,null);dDay=cur;
+function settle(){if(!S||running||playing||dDay===cur)return;const d=S.days[cur];if(!d.geom.leafN){detail=null;dDay=cur;panels();return}S.cfg.kn=d.kn;const tr=G.trace(S.Lx,S.Ly,phone?384:512),lt=traceLight(d.geom,d.w,tr);detail=canopyDay(S.c,d.geom,d.w,lt,S.cfg,d.beta,S.area,S.plants.length,true,null);dDay=cur;
   sel=0;if(selUid)for(let i=0;i<d.geom.leafN;i++)if(d.geom.leaf[i*LT+2]===selUid[0]&&d.geom.leaf[i*LT+18]===selUid[1])sel=i+1;paint();panels()}
 function paint(){const L=$('leg');L.hidden=mode==='0'||!detail;if(L.hidden){dirty=true;return}const d=detail.detail[hour],I=INFO[mode],R=RAMP[mode],n=S.days[cur].geom.leafN;let a=0,b=1;const v=d?d[mode]:null;
   if(v){const q=Array.from(v).filter(isFinite).sort((x,y)=>x-y),hi=q[Math.floor(q.length*.98)];b=mode==='sun'?1:hi;a=mode==='T'?q[Math.floor(q.length*.02)]:0;if(b-a<1e-6)b=a+1}
@@ -580,58 +724,197 @@ function chart(host,id,title,ser,x,o={}){let f=$(id);if(!f){f=document.createEle
   let hi=o.max??0,lo=o.min??0;for(const s of ser)for(const v of s.v)if(v!=null&&isFinite(v)){hi=Math.max(hi,v);lo=Math.min(lo,v)}if(hi-lo<1e-9)hi=lo+1;const st=(()=>{const q=(hi-lo)/3,p=10**Math.floor(Math.log10(q)),m=q/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p})();lo=Math.floor(lo/st+1e-9)*st;hi=Math.ceil(hi/st-1e-9)*st;
   const x0=x[0],x1=x[1],X=v=>l+(v-x0)/(x1-x0||1)*(W-l-r),Y=v=>t+(hi-v)/(hi-lo)*(H-t-b);let g='';for(let v=lo;v<=hi+st*.01;v+=st)g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end">${+v.toFixed(3)}</text>`;
   for(const k of o.ticks||[])g+=`<text x="${X(k[0])}" y="${H-3}" text-anchor="middle">${k[1]}</text>`;
-  for(const s of ser){let p='',pen=0;s.v.forEach((v,i)=>{const xx=s.x?s.x[i]:x0+i;if(v==null||!isFinite(v)||xx>x1){pen=0;return}p+=(pen?'L':'M')+X(xx).toFixed(1)+' '+Y(v).toFixed(1);pen=1});g+=`<path d="${p}" fill="none" stroke="${s.c}" stroke-width="${s.dash?1.6:2.2}" ${s.dash?'stroke-dasharray="5 4"':''} stroke-linejoin="round"/>`}
-  if(o.cur!=null){g+=`<line x1="${X(o.cur)}" x2="${X(o.cur)}" y1="${t}" y2="${H-b}" stroke="var(--ink)" stroke-opacity=".5"/>`;for(const s of ser){if(s.dash)continue;const i=s.x?s.x.indexOf(o.cur):o.cur-x0,v=s.v[i];if(v!=null&&isFinite(v)){const e=X(o.cur)>W-70;g+=`<circle cx="${X(o.cur)}" cy="${Y(v)}" r="4" fill="${s.c}" stroke="var(--bg)" stroke-width="2"/><text x="${X(o.cur)+(e?-8:8)}" y="${clamp(Y(v)-7,14,H-b-4)}" text-anchor="${e?'end':'start'}" style="fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:4px">${f1(v,NS(v))}</text>`}}}
+  for(const s of ser){if(s.dot){s.v.forEach((v,i)=>{if(s.x[i]>=x0&&s.x[i]<=x1)g+=`<circle cx="${X(s.x[i])}" cy="${Y(v)}" r="4" fill="var(--bg)" stroke="${s.c}" stroke-width="2"/>`});continue}let p='',pen=0;s.v.forEach((v,i)=>{const xx=s.x?s.x[i]:x0+i;if(v==null||!isFinite(v)||xx>x1){pen=0;return}p+=(pen?'L':'M')+X(xx).toFixed(1)+' '+Y(v).toFixed(1);pen=1});g+=`<path d="${p}" fill="none" stroke="${s.c}" stroke-width="${s.dash?1.6:2.2}" ${s.dash?'stroke-dasharray="5 4"':''} stroke-linejoin="round"/>`}
+  if(o.cur!=null){g+=`<line x1="${X(o.cur)}" x2="${X(o.cur)}" y1="${t}" y2="${H-b}" stroke="var(--ink)" stroke-opacity=".5"/>`;for(const s of ser){if(s.dash||s.dot)continue;const i=s.x?s.x.indexOf(o.cur):o.cur-x0,v=s.v[i];if(v!=null&&isFinite(v)){const e=X(o.cur)>W-70;g+=`<circle cx="${X(o.cur)}" cy="${Y(v)}" r="4" fill="${s.c}" stroke="var(--bg)" stroke-width="2"/><text x="${X(o.cur)+(e?-8:8)}" y="${clamp(Y(v)-7,14,H-b-4)}" text-anchor="${e?'end':'start'}" style="fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:4px">${f1(v,NS(v))}</text>`}}}
   svg.innerHTML=g;svg.onclick=o.pick?e=>{const q=svg.getBoundingClientRect();o.pick(x0+((e.clientX-q.left)/q.width*W-l)/(W-l-r)*(x1-x0))}:null}
 const C={g:'var(--grn)',r:'var(--red)',b:'var(--blu)',m:'var(--mut)'};
-function season(){const D=S.days,n=Math.max(D.length,prev?prev.days.length:0)-1,x=[0,n],ticks=[];for(let k=0;k<=n;k+=n>150?40:20)ticks.push([k,k?String(k):'Day 0']);const o={cur,ticks,pick:v=>setDay(Math.round(v))},P=k=>prev?[{v:prev.days.map(k),c:C.m,dash:1}]:[],h=$('cs');
-  chart(h,'c1','Leaf area index, m² per m² ground',[...P(d=>d.LAI),{v:D.map(d=>d.LAI),c:C.g}],x,o);chart(h,'c2','Plant height, m',[...P(d=>d.H),{v:D.map(d=>d.H),c:C.g}],x,o);
-  chart(h,'c3','Dry matter, t/ha',[...P(d=>d.bio/100),{v:D.map(d=>d.bio/100),c:C.g,n:'Above ground'},{v:D.map(d=>d.dm.fruit/100),c:C.r,n:S.cfg.crop==='tomato'?'Fruit':S.cfg.crop==='soybean'?'Pods':({sunflower:'Head',sorghum:'Panicle',castor:'Racemes',safflower:'Heads'})[S.cfg.crop]||'Ear'}],x,o);
-  chart(h,'c4','Water use, mm/day',[...P(d=>d.T),{v:D.map(d=>d.T),c:C.b,n:'Transpiration'},{v:D.map(d=>d.Es),c:C.r,n:'Soil evaporation'}],x,o);
-  chart(h,'c5','Water left in the root zone, % of available',[...P(d=>(1-d.Dr/d.TAW)*100),{v:D.map(d=>(1-d.Dr/d.TAW)*100),c:C.b}],x,{...o,max:100});chart(h,'c6','Light intercepted over the day, % of PAR',[...P(d=>d.fI*100),{v:D.map(d=>d.fI*100),c:C.g}],x,{...o,max:100})}
+function season(){const M=(k,c=C.r)=>measured(S,k).map(m=>({x:m.x,v:m.v,c,dot:1,n:'Measured'}));const D=S.days,n=Math.max(D.length,prev?prev.days.length:0)-1,x=[0,n],ticks=[];for(let k=0;k<=n;k+=n>150?40:20)ticks.push([k,k?String(k):'Day 0']);const o={cur,ticks,pick:v=>setDay(Math.round(v))},P=k=>prev?[{v:prev.days.map(k),c:C.m,dash:1}]:[],h=$('cs');
+  chart(h,'c1','Leaf area index, m² per m² ground',[...P(d=>d.LAI),{v:D.map(d=>d.LAI),c:C.g},...M('lai')],x,o);chart(h,'c2','Plant height, m',[...P(d=>d.H),{v:D.map(d=>d.H),c:C.g},...M('height_m')],x,o);
+  chart(h,'c3','Dry matter, t/ha',[...P(d=>d.bio/100),{v:D.map(d=>d.bio/100),c:C.g,n:S.c.tree?'New growth this season':'Above ground'},{v:D.map(d=>d.dm.fruit/100),c:C.r,n:S.cfg.crop==='tomato'?'Fruit':S.cfg.crop==='soybean'?'Pods':({sunflower:'Head',sorghum:'Panicle',castor:'Racemes',safflower:'Heads',almond:'Nuts with hull and shell'})[S.cfg.crop]||'Ear'},...M('biomass_t_ha',C.g),...M('fruit_t_ha',C.r)],x,o);
+  chart(h,'c4','Water use, mm/day',[...P(d=>d.T),{v:D.map(d=>d.T),c:C.b,n:'Transpiration'},{v:D.map(d=>d.Es),c:C.r,n:'Soil evaporation'},...M('et_mm',C.b)],x,o);
+  chart(h,'c7','Season water, mm since planting',[{v:D.map(d=>d.cumG),c:C.b,n:'Irrigation applied'},{v:D.map(d=>d.cumET),c:C.g,n:'Crop ET'},{v:D.map(d=>d.cumP),c:C.r,n:'Rain'},...M('cum_et_mm',C.g)],x,o);
+  chart(h,'c5','Water left in the root zone, % of available',[...P(d=>(1-d.Dr/d.TAW)*100),{v:D.map(d=>(1-d.Dr/d.TAW)*100),c:C.b},...M('soil_water_pct',C.b)],x,{...o,max:100});chart(h,'c6','Light intercepted over the day, % of PAR',[...P(d=>d.fI*100),{v:D.map(d=>d.fI*100),c:C.g}],x,{...o,max:100});
+  const bud=S.cfg.nm==='budget';for(const q of['c8','c9'])if($(q))$(q).hidden=!bud;if(bud){chart(h,'c8','Nitrogen, kg/ha',[{v:D.map(d=>d.N.crop),c:C.g,n:'In the crop'},{v:D.map(d=>d.N.pool),c:C.b,n:'Mineral N in soil'},{v:D.map(d=>d.N.leach),c:C.r,n:'Leached'},...M('n_uptake_kg_ha',C.g)],x,o);chart(h,'c9','Nitrogen nutrition index (1 = enough, below 1 = short)',[{v:D.map(d=>d.N.nni),c:C.g}],x,{...o,max:1.1})}}
 function dayTab(){const h=$('cd'),d=S.days[cur];$('dn').textContent=`${nice(d.doy)}: ${f1(d.w.Tn,0)} to ${f1(d.w.Tx,0)} °C, ${f1(d.w.Rs)} MJ/m² sunshine, reference ET ${f1(d.ETo)} mm. Tap a chart to set the time.`;if(!detail){h.innerHTML='<p>No leaves have emerged yet on this day.</p>';return}if(h.firstChild&&h.firstChild.tagName==='P')h.innerHTML='';
   const R=detail,x=[HOURS[0],HOURS[HOURS.length-1]],ticks=[6,9,12,15,18].map(v=>[v,v+':00']),o={cur:HOURS[hour],ticks,pick:v=>setHour(clamp(Math.round(v-4.5),0,15))},s=(v,c,n)=>({x:HOURS,v,c,n});
   chart(h,'d1','Canopy net photosynthesis, µmol CO₂ per m² ground per s',[s(R.hA,C.g)],x,o);chart(h,'d2','Canopy transpiration, mm/h',[s(R.hE,C.b)],x,o);chart(h,'d3','Leaf minus air temperature, °C',[s(R.hT.map((t,i)=>t==null?null:t-d.w.h[i].T),C.r)],x,{...o,min:-1});chart(h,'d4','PAR intercepted, %',[s(R.hI.map(v=>v==null?null:v*100),C.g)],x,{...o,max:100});
   let p=$('prof');if(!p){p=document.createElement('figure');p.id='prof';h.append(p)}const mA=Math.max(...R.layL),mP=Math.max(...R.lay);
   p.innerHTML='<figcaption><strong>Canopy profile by height</strong><span><i style="border-color:var(--grn)"></i>Leaf area (m²/m²)</span><span><i style="border-color:var(--red)"></i>Absorbed PAR (MJ/m²/day)</span></figcaption>'+Array.from({length:NL},(_,k)=>NL-1-k).map(j=>`<div style="display:grid;grid-template-columns:52px 1fr 1fr;gap:8px;font-size:13px;align-items:center;height:22px"><span style="color:var(--mut)">${f1((j+.5)/NL*d.H,2)} m</span><span style="display:flex;align-items:center;gap:5px"><i style="display:block;height:14px;width:${R.layL[j]/mA*70}%;background:var(--grn)"></i>${f1(R.layL[j],2)}</span><span style="display:flex;align-items:center;gap:5px"><i style="display:block;height:14px;width:${R.lay[j]/mP*70}%;background:var(--red)"></i>${f1(R.lay[j],2)}</span></div>`).join('')}
 function leafTab(){const h=$('lf');$('cl').hidden=!(sel&&detail);if(!sel||!detail){h.innerHTML='<h2>No leaf selected</h2><p>Tap a leaf in the 3D view to see its light, temperature and gas exchange through the day.</p>';return}
-  const d=S.days[cur],T=d.geom.leaf,i=sel-1,q=detail.detail[hour],v=k=>q?f1(q[k][i],INFO[k][2]):'–';h.innerHTML=`<h2>Plant ${T[i*LT+2]+1}, leaf at ${f1(T[i*LT+3],2)} m</h2><table><tr><td>Leaf area</td><td>${f1(T[i*LT]*1e4,0)} cm²</td></tr><tr><td>Senescence</td><td>${f1(T[i*LT+17]*100,0)}%</td></tr>${Object.entries(INFO).map(([k,n])=>`<tr><td>${n[0]}</td><td>${v(k)} ${n[1]}</td></tr>`).join('')}</table>`;
+  const d=S.days[cur],T=d.geom.leaf,i=sel-1,q=detail.detail[hour],v=k=>q?f1(q[k][i],INFO[k][2]):'–';h.innerHTML=`<h2>${S.c.tree?'Tree':'Plant'} ${T[i*LT+2]+1}, ${S.c.tree?'shoot':'leaf'} at ${f1(T[i*LT+3],2)} m</h2><table><tr><td>${S.c.tree?'Area of this shoot (26 leaves)':'Leaf area'}</td><td>${f1(T[i*LT]*1e4,0)} cm²</td></tr><tr><td>Senescence</td><td>${f1(T[i*LT+17]*100,0)}%</td></tr>${Object.entries(INFO).map(([k,n])=>`<tr><td>${n[0]}</td><td>${v(k)} ${n[1]}</td></tr>`).join('')}</table>`;
   const s=k=>detail.detail.map(z=>z?z[k][i]:null),x=[HOURS[0],HOURS[HOURS.length-1]],o={cur:HOURS[hour],ticks:[6,9,12,15,18].map(v=>[v,v+':00']),pick:v=>setHour(clamp(Math.round(v-4.5),0,15))},c=$('cl');
   chart(c,'l1','Absorbed PAR, µmol m⁻² s⁻¹',[{x:HOURS,v:s('Q'),c:C.r}],x,o);chart(c,'l2','Net photosynthesis, µmol m⁻² s⁻¹',[{x:HOURS,v:s('A'),c:C.g}],x,o);chart(c,'l3','Transpiration, mmol m⁻² s⁻¹',[{x:HOURS,v:s('E'),c:C.b}],x,o)}
 const ha=s=>s.cfg.fw*s.cfg.fl/1e4;
 function result(){const row=(n,f,d,u)=>{const a=f(S),b=prev&&f(prev);return`<tr><td>${n}, ${u}</td><td>${f1(a,d)}</td>${prev?`<td>${f1(b,d)}</td>`:''}</tr>`},L=s=>s.days[s.days.length-1],mx=k=>s=>Math.max(...s.days.map(d=>d[k]));
-  $('cmp').innerHTML=`<table><tr><th></th><th>This run</th>${prev?'<th>Previous</th>':''}</tr>${row(S.c.yname,s=>L(s).yield,1,'t/ha')}${row('Dry matter above ground',s=>L(s).bio/100,1,'t/ha')}${row('Peak leaf area index',mx('LAI'),1,'m²/m²')}${row('Crop evapotranspiration',s=>L(s).cumET,0,'mm')}${row('Irrigation',s=>L(s).cumI,0,'mm')}${row('Season length',s=>s.days.length,0,'days')}${row('Yield per unit ET',s=>L(s).yield*100/L(s).cumET,2,'kg/m³')}</table><h2>Field totals</h2><table><tr><th></th><th>This run</th>${prev?'<th>Previous</th>':''}</tr>${ha(S)<.1?row('Area',s=>ha(s)*1e4,0,'m²'):row('Area',ha,2,'ha')}${ha(S)<.1?row('Harvest',s=>L(s).yield*ha(s)*1000,0,'kg'):row('Harvest',s=>L(s).yield*ha(s),1,'t')}${row('Irrigation water',s=>L(s).cumI*10*ha(s),0,'m³')}${row('Crop evapotranspiration',s=>L(s).cumET*10*ha(s),0,'m³')}</table>`;
+  $('cmp').innerHTML=`<table><tr><th></th><th>This run</th>${prev?'<th>Previous</th>':''}</tr>${row(S.c.yname,s=>L(s).yield,1,'t/ha')}${row(S.c.tree?'New dry matter above ground':'Dry matter above ground',s=>L(s).bio/100,1,'t/ha')}${row('Peak leaf area index',mx('LAI'),1,'m²/m²')}${row('Crop evapotranspiration',s=>L(s).cumET,0,'mm')}${row('Irrigation applied',s=>L(s).cumG,0,'mm')}${row('Drainage below the roots',s=>L(s).cumDP,0,'mm')}${S.cfg.nm==='budget'||prev&&prev.cfg.nm==='budget'?row('Nitrogen fertilizer',s=>L(s).N&&L(s).N.app,0,'kg/ha')+row('Nitrogen in the crop',s=>L(s).N&&L(s).N.crop,0,'kg/ha')+row('Nitrogen leached',s=>L(s).N&&L(s).N.leach,0,'kg/ha'):''}${row('Season length',s=>s.days.length,0,'days')}${row('Yield per unit ET',s=>L(s).yield*100/L(s).cumET,2,'kg/m³')}</table><h2>Field totals</h2><table><tr><th></th><th>This run</th>${prev?'<th>Previous</th>':''}</tr>${ha(S)<.1?row('Area',s=>ha(s)*1e4,0,'m²'):row('Area',ha,2,'ha')}${ha(S)<.1?row('Harvest',s=>L(s).yield*ha(s)*1000,0,'kg'):row('Harvest',s=>L(s).yield*ha(s),1,'t')}${row('Irrigation water',s=>L(s).cumG*10*ha(s),0,'m³')}${row('Crop evapotranspiration',s=>L(s).cumET*10*ha(s),0,'m³')}</table>`;
   const D=S.days,k=D.reduce((a,d)=>d.LAI>a.LAI?d:a,D[0]),cl=D.filter(d=>d.parA>0),err=Math.max(...cl.map(d=>Math.abs(d.close-1))),rue=L(S).bio/S.cum.par,K=-Math.log(1-Math.min(.999,k.fI))/k.LAI;
   $('chk').innerHTML=`<table><tr><td>Largest daily error in the PAR budget</td><td>${f1(err*100,2)}%</td></tr><tr><td>Beer–Lambert K that matches the traced light at peak leaf area</td><td>${f1(K,2)}</td></tr><tr><td>Above-ground dry matter per MJ of absorbed PAR</td><td>${f1(rue,2)} g</td></tr><tr><td>Crop ET as a share of grass reference ET</td><td>${f1(L(S).cumET/S.cum.ETo,2)}</td></tr></table>`}
-function stage(d){const c=S.c,t=d.TT;return !d.geom.leafN?'before emergence':t<c.TTfl?'vegetative':t<c.TTfl+120?'flowering':t<c.TTmat*.82?(S.cfg.crop==='tomato'?'fruit growth':'filling'):t<c.TTmat*.97?(S.cfg.crop==='tomato'?'ripening':'maturing'):'mature'}
-function head(){const d=S.days[cur],k=[['Leaf area index',f1(d.LAI,1)],['Height, m',f1(d.H,2)],['ET, mm/day',f1(d.T+d.Es,1)],['Dry matter, t/ha',f1(d.bio/100,1)]];$('kpi').innerHTML=k.map(a=>`<div><b>${a[1]}</b>${a[0]}</div>`).join('');$('dl').innerHTML=`${nice(d.doy)}, day <b>${d.d}</b>, ${stage(d)}`;const h=HOURS[hour];$('hl').innerHTML=`Solar time <b>${Math.floor(h)}:30</b>`}
+function stage(d){const c=S.c,t=d.TT;if(c.tree)return t<c.TTbl-45?'dormant':t<c.TTbl+45?'bloom':t<c.TTlo+380?'leaf-out':t<1250?'nut growth':t<c.TTsp?'kernel fill':t<c.TThar?'hull split':t<c.TTmat-420?'after harvest':'leaf fall';return !d.geom.leafN?'before emergence':t<c.TTfl?'vegetative':t<c.TTfl+120?'flowering':t<c.TTmat*.82?(S.cfg.crop==='tomato'?'fruit growth':'filling'):t<c.TTmat*.97?(S.cfg.crop==='tomato'?'ripening':'maturing'):'mature'}
+function head(){const d=S.days[cur],k=[['Leaf area index',f1(d.LAI,1)],['Height, m',f1(d.H,2)],['ET, mm/day',f1(d.T+d.Es,1)],['Dry matter, t/ha',f1(d.bio/100,1)]];$('kpi').innerHTML=k.map(a=>`<div><b>${a[1]}</b>${a[0]}</div>`).join('');$('dl').innerHTML=`<span>${nice(d.doy)}, day <b>${d.d}</b>, ${stage(d)}</span>`;const h=HOURS[hour];$('hl').innerHTML=`Solar time <b>${Math.floor(h)}:30</b>`}
 function panels(){if(!S||!S.days.length)return;if(tab==='setup'||tab==='method'){if(S.done)result()}else if(tab==='season')season();else if(tab==='day')dayTab();else leafTab()}
 function setHour(i){hour=i;$('hour').value=i;head();paint();panels()}
 const TABS={setup:'Setup',season:'Season',day:'Day',leaf:'Leaf',method:'Methods'};$('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button role="tab" id="t-${k}" aria-selected="${k==='setup'}">${v}</button>`).join('');
 const go=k=>{tab=k;for(const q in TABS){$('s-'+q).hidden=q!==k;$('t-'+q).setAttribute('aria-selected',q===k)}if(dDay!==cur)settle();panels()};for(const k in TABS)$('t-'+k).onclick=()=>go(k);
-$('day').oninput=e=>{if(running)return;playing=false;$('play').textContent='Play';setDay(+e.target.value)};$('hour').oninput=e=>setHour(+e.target.value);$('mode').onchange=e=>{mode=e.target.value;if(dDay!==cur)settle();paint()};$('show').onchange=e=>{show=e.target.value;if(S)frame(true)};
+$('day').oninput=e=>{if(running)return;playing=false;$('play').textContent='Play';setDay(+e.target.value)};$('hour').oninput=e=>setHour(+e.target.value);$('mode').onchange=e=>{mode=e.target.value;if(dDay!==cur)settle();paint()};$('show').onchange=e=>{show=e.target.value;if(S)frame()};$('fitv').onclick=()=>{if(S)frame()};
 $('play').onclick=()=>{if(running||!S)return;playing=!playing;$('play').textContent=playing?'Pause':'Play';if(playing){if(cur>=S.days.length-1)cur=0}else{settle();panels()}};
 
 /* ---- camera and picking ---- */
 const pt=new Map();let moved=0,pd=0,pc=null;
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size===1)moved=0;pd=0;pc=null};
-const pan=(dx,dy)=>{const s=cam.d*.0011,c=Math.cos(cam.az),q=Math.sin(cam.az);cam.t[0]+=(c*dx)*s;cam.t[1]+=(-q*dx)*s;cam.t[2]=clamp(cam.t[2]+dy*s,0,expH*1.4);const lim=3;cam.t[0]=clamp(cam.t[0],-lim,S.Lx+lim);cam.t[1]=clamp(cam.t[1],-lim,S.Ly+lim)};
+const pan=(dx,dy)=>{const s=cam.d*.0011,c=Math.cos(cam.az),q=Math.sin(cam.az);cam.t[0]+=(c*dx)*s;cam.t[1]+=(-q*dx)*s;cam.t[2]=clamp(cam.t[2]+dy*s,0,expH*1.4);touched=true;const[cx,cy]=show==='field'?LAY[S.cfg.crop]:[0,0],m=Math.max(1,expH*.5);cam.t[0]=clamp(cam.t[0],-cx*S.Lx-m,(cx+1)*S.Lx+m);cam.t[1]=clamp(cam.t[1],-cy*S.Ly-m,(cy+1)*S.Ly+m)};
 canvas.onpointermove=e=>{const p=pt.get(e.pointerId);if(!p||!S)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
-  if(pt.size===1){if(e.shiftKey||e.buttons===2)pan(dx,dy);else{cam.az+=dx*.008;cam.el=clamp(cam.el+dy*.006,.01,1.5)}}else{const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(pd){cam.d=clamp(cam.d*pd/d,.15,30);pan(m[0]-pc[0],m[1]-pc[1])}pd=d;pc=m}dirty=true};
+  if(pt.size===1){if(e.shiftKey||e.buttons===2)pan(dx,dy);else{cam.az+=dx*.008;cam.el=clamp(cam.el+dy*.006,.01,1.5)}}else{const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(pd){cam.d=clamp(cam.d*pd/d,.15,Math.max(30,fitD*2.5));pan(m[0]-pc[0],m[1]-pc[1])}pd=d;pc=m}if(moved>=8)touched=true;dirty=true};
 const up=e=>{if(!pt.has(e.pointerId))return;pt.delete(e.pointerId);pd=0;if(e.type==='pointerup'&&moved<8&&!pt.size&&S&&!running){const r=canvas.getBoundingClientRect();playing=false;$('play').textContent='Play';if(dDay!==cur)settle();const id=G.pick(S.days[cur].geom,scene(),(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);sel=id;const T=S.days[cur].geom.leaf;selUid=id?[T[(id-1)*LT+2],T[(id-1)*LT+18]]:null;dirty=true;if(id)go('leaf');else panels()}};
-canvas.onpointerup=canvas.onpointercancel=up;canvas.oncontextmenu=e=>e.preventDefault();canvas.addEventListener('wheel',e=>{e.preventDefault();cam.d=clamp(cam.d*Math.exp(e.deltaY*.001),.15,30);dirty=true},{passive:false});
-const ro=new ResizeObserver(()=>{dirty=true});ro.observe(canvas);const rp=new ResizeObserver(()=>{if(!running)panels()});rp.observe($('body'));
+canvas.onpointerup=canvas.onpointercancel=up;canvas.oncontextmenu=e=>e.preventDefault();canvas.addEventListener('wheel',e=>{e.preventDefault();touched=true;cam.d=clamp(cam.d*Math.exp(e.deltaY*.001),.15,Math.max(30,fitD*2.5));dirty=true},{passive:false});
+const ro=new ResizeObserver(()=>{if(S&&!touched&&fitA&&Math.abs(asp0()/fitA-1)>.15)frame();dirty=true});ro.observe(canvas);const rp=new ResizeObserver(()=>{if(!running)panels()});rp.observe($('body'));
 
 /* ---- export ---- */
 const dls=window.claude&&window.claude.use?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
-async function save(name,text,type){const m=$('xm');try{if(window.claude&&window.claude.use){m.textContent='Preparing '+name+'…';const d=await dls;if(!d){m.textContent='Downloads are not available in this view.';return}await d.save({filename:name,data:new Blob([text],{type})})}else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}m.textContent='Saved '+name+'.'}catch(e){m.textContent='The file was not saved.'}}
+async function save(name,text,type,at='xm'){const m=$(at);try{if(window.claude&&window.claude.use){m.textContent='Preparing '+name+'…';const d=await dls;if(!d){m.textContent='Downloads are not available in this view.';return}await d.save({filename:name,data:new Blob([text],{type})})}else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}m.textContent='Saved '+name+'.'}catch(e){m.textContent='The file was not saved.'}}
 const ready=()=>S&&!running;
-$('xs').onclick=()=>{if(!ready())return;const K=[['day','d',0],['doy','doy',0],['degree_days','TT',1],['LAI','LAI',3],['height_m','H',3],['transpiration_mm','T',3],['soil_evaporation_mm','Es',3],['ETo_mm','ETo',3],['irrigation_mm','I',2],['rain_mm','P',2],['root_zone_depletion_mm','Dr',2],['PAR_interception','fI',4],['absorbed_PAR_MJ_m2','parA',3],['net_assimilation_mol_m2','A',4],['aboveground_DM_g_m2','bio',1],['yield_t_ha','yield',3]];save(`phytomer3d_${cfg.crop}_season.csv`,K.map(k=>k[0]).join()+',field_irrigation_m3,field_ET_m3\n'+S.days.map(d=>K.map(k=>(+d[k[1]]).toFixed(k[2])).join()+','+(d.I*10*ha(S)).toFixed(2)+','+((d.T+d.Es)*10*ha(S)).toFixed(2)).join('\n'),'text/csv')};
+$('xs').onclick=()=>{if(!ready())return;const K=[['day','d',0],['doy','doy',0],['degree_days','TT',1],['LAI','LAI',3],['height_m','H',3],['transpiration_mm','T',3],['soil_evaporation_mm','Es',3],['ETo_mm','ETo',3],['irrigation_applied_mm','G',2],['irrigation_stored_mm','I',2],['drainage_mm','DP',2],['rain_mm','P',2],['root_zone_depletion_mm','Dr',2],['PAR_interception','fI',4],['absorbed_PAR_MJ_m2','parA',3],['net_assimilation_mol_m2','A',4],['aboveground_DM_g_m2','bio',1],['yield_t_ha','yield',3]];save(`phytomer3d_${cfg.crop}_season.csv`,K.map(k=>k[0]).join()+(S.cfg.nm==='budget'?',crop_N_kg_ha,soil_mineral_N_kg_ha,N_leached_kg_ha,NNI':'')+',field_irrigation_m3,field_ET_m3\n'+S.days.map(d=>K.map(k=>(+d[k[1]]).toFixed(k[2])).join()+(d.N?','+[d.N.crop.toFixed(1),d.N.pool.toFixed(1),d.N.leach.toFixed(1),d.N.nni.toFixed(3)]:'')+','+(d.G*10*ha(S)).toFixed(2)+','+((d.T+d.Es)*10*ha(S)).toFixed(2)).join('\n'),'text/csv')};
 $('xl').onclick=()=>{if(!ready())return;if(dDay!==cur)settle();const d=S.days[cur],q=detail&&detail.detail[hour];if(!q){$('xm').textContent='Choose a day and time with leaves in daylight first.';return}const T=d.geom.leaf;let o='plant,leaf_id,height_m,area_m2,senescence,absorbed_PAR_umol_m2_s,An_umol_m2_s,E_mmol_m2_s,Tleaf_C,gs_mol_m2_s,sunlit_fraction\n';for(let i=0;i<d.geom.leafN;i++)o+=[T[i*LT+2]+1,T[i*LT+18],T[i*LT+3].toFixed(3),T[i*LT].toFixed(6),T[i*LT+17].toFixed(2),q.Q[i].toFixed(1),q.A[i].toFixed(2),q.E[i].toFixed(3),q.T[i].toFixed(2),q.g[i].toFixed(3),q.sun[i].toFixed(3)].join()+'\n';save(`phytomer3d_${cfg.crop}_day${cur}_${Math.floor(HOURS[hour])}h30_leaves.csv`,o,'text/csv')};
 $('xo').onclick=()=>{if(!ready())return;const g=S.days[cur].geom,o=['# Phytomer 3D, metres, z up'];let n=1;for(const k of KINDS){if(!g.n[k])continue;const m=G.M[k].lo;o.push('g '+(k==='tube'?'stem':k==='ball'?'fruit':k==='petal'?'petal':'leaf'));for(let i=0;i<g.n[k];i++){for(let v=0;v<m.V.length;v+=3){const p=organVertex(k,g.k[k],i*ST,[m.V[v],m.V[v+1],m.V[v+2]]);o.push(`v ${p[0].toFixed(4)} ${p[1].toFixed(4)} ${p[2].toFixed(4)}`)}for(let t=0;t<m.I.length;t+=3)o.push(`f ${m.I[t]+n} ${m.I[t+1]+n} ${m.I[t+2]+n}`);n+=m.V.length/3}}save(`phytomer3d_${cfg.crop}_day${cur}.obj`,o.join('\n'),'text/plain')};
 
-window.__t={get S(){return S},get detail(){return detail},get running(){return running},setDay,setHour,settle,go,run,cam,cfg:()=>cfg,G,draw,set:(m,s)=>{if(m!=null){mode=m;$('mode').value=m;paint()}if(s){show=s;$('show').value=s;frame(true)}}};
-defaults('tomato');if(!G)$('msg').textContent='This page needs WebGL 2, which this browser did not provide. '+gerr;else{/* wait until the lock screen is opened */const H=document.documentElement,start=()=>{requestAnimationFrame(loop);run()};if(H.classList.contains('lock-on')){const mo=new MutationObserver(()=>{if(!H.classList.contains('lock-on')){mo.disconnect();start()}});mo.observe(H,{attributes:true,attributeFilter:['class']})}else start()}
+window.__t={get S(){return S},get detail(){return detail},get running(){return running},get calOn(){return calOn},get D(){return D},get slots(){return slots},get fits(){return fits},get calRes(){return calRes},setDay,setHour,settle,go,run,cam,cfg:()=>cfg,G,draw,set:(m,s)=>{if(m!=null){mode=m;$('mode').value=m;paint()}if(s){show=s;$('show').value=s;frame()}}};
+/* ================= Adjust parameters: plant, irrigation, nitrogen, calibration, files ================= */
+const num=v=>{const x=parseFloat(String(v).trim().replace(',','.'));return isFinite(x)?x:null},esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pick=(o,k,d)=>Object.prototype.hasOwnProperty.call(o,k)?k:d;
+/* bring any setup, also an imported one, inside the allowed ranges */
+function sane(x){const q=x&&typeof x==='object'?x:{},crop=pick(CROPS,q.crop,'tomato'),c=CROPS[crop],o={crop,site:pick(SITES,q.site,'davis'),soil:pick(SOILS,q.soil,'loam')},n=(k,a,b,d)=>{const v=q[k]==null?null:num(q[k]);o[k]=v==null?d:clamp(v,a,b)};
+  n('fw',2,1000,100);n('fl',2,1000,100);n('doy',1,366,c.plantDoy);o.doy=Math.round(o.doy);n('row',...(c.tree?[4,9]:[.15,2]),c.row);n('plant',...(c.tree?[2,8]:[.03,.8]),c.plant);n('age',1,25,8);o.age=Math.round(o.age);n('az',0,175,0);n('ca',300,900,425);n('dT',-3,6,0);n('seed',1,50,7);
+  for(const k in MGB)n(k,MGB[k][0],MGB[k][1],MG0[k]);for(const k of['iv','i0'])o[k]=Math.round(o[k]);o.is=pick(IRR,q.is,'drip');o.im=pick(IMODE,q.im,'replace');o.nm=pick(NMODE,q.nm,'pct');
+  o.ev=(Array.isArray(q.ev)?q.ev:[]).slice(0,400).map(e=>Array.isArray(e)?[num(e[0]),num(e[1])]:[null]).filter(e=>e[0]!=null&&e[1]>0).map(e=>[clamp(Math.round(e[0]),0,259),Math.min(400,e[1])]);
+  o.na=(Array.isArray(q.na)?q.na:nplan(crop,o.age)).slice(0,60).filter(Array.isArray).map(a=>[pick(NMETH,a[0],'band'),clamp(Math.round(num(a[1])||0),0,259),clamp(Math.round(num(a[2])||0),0,259),clamp(num(a[3])||0,0,600)]);
+  o.pp={};const p=q.pp&&typeof q.pp==='object'?q.pp:{};for(const a of PARS){const v=p[a[0]]==null?null:num(p[a[0]]);if(v!=null&&parOK(crop,a[0])){const w=clamp(v,a[3],a[4]);if(Math.abs(w-parDef(crop,a[0]))>1e-6)o.pp[a[0]]=w}}return o}
+const KEY='phytomer3d.v1';let slots={cal:null,val:null};
+function keepState(){try{localStorage.setItem(KEY,JSON.stringify({cfg,ppSets,slots,wx}))}catch(e){}}
+function restore(){let o=null;try{o=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}defaults('tomato');if(!o||!o.cfg)return;
+  try{for(const k in o.ppSets||{})if(CROPS[k])ppSets[k]=sane({crop:k,pp:o.ppSets[k]}).pp;cfg=sane(o.cfg);if(o.wx&&typeof o.wx==='object')wx=saneWx(o.wx);for(const k of['cal','val'])slots[k]=saneSlot(o.slots&&o.slots[k]);sync();if(wx)$('wxs').textContent='Using the weather file you loaded earlier.'}catch(e){defaults('tomato')}}
+function saneWx(w){const m={};let n=0;for(const k in w){const r=w[k];if(+k>=1&&+k<=366&&r&&['Tx','Tn','RH','u','Rs'].every(q=>isFinite(r[q])&&r[q]!==null)){m[+k]={Tx:+r.Tx,Tn:+r.Tn,RH:+r.RH,u:+r.u,Rs:+r.Rs,P:+r.P||0};n++}}return n?m:null}
+const list=(a,n)=>a.slice(0,n).join(', ')+(a.length>n?` and ${a.length-n} more`:'');
+function describe(c){const I=IRR[c.is].name,m={none:'Rainfed',replace:`${I}, ${f1(c.irr,0)}% of crop water use every ${c.iv} day${c.iv>1?'s':''}`,trigger:`${I}, when ${f1(c.tr,0)}% of soil water is used`,fixed:`${I}, ${f1(c.fd,0)} mm every ${c.iv} day${c.iv>1?'s':''}`,custom:`${I}, ${c.ev.length} irrigation${c.ev.length===1?'':'s'} of your own`}[c.im],ch=Object.keys(c.pp);
+  return`${CROPS[c.crop].tree?`Trees ${c.age} years old. `:''}${ch.length?`Plant: changed ${list(ch.map(k=>PAR[k][1].replace(/ \(.*/,'').toLowerCase()),3)}`:'Plant: default values'}. ${m}. Nitrogen: ${c.nm==='pct'?f1(c.N,0)+'% of crop need':f1(c.na.reduce((a,b)=>a+b[3],0),0)+' kg/ha fertilizer'}.`}
+function summary(){$('adjs').textContent=describe(cfg)}
+
+/* ---- the editor works on a draft, D; nothing changes until Apply ---- */
+let D=null,Dwx=null,at='plant',calOn=false,calStop=false,calRes=null,fits={cal:null,val:null},fitVar=null;
+const dlg=$('adj'),AT={plant:'Plant',irr:'Irrigation',nit:'Nitrogen',cal:'Calibrate',file:'Import, export'};
+$('adjt').innerHTML=Object.entries(AT).map(([k,v])=>`<button role="tab" id="at-${k}">${v}</button>`).join('');
+const atab=k=>{at=k;for(const q in AT){$('a-'+q).hidden=q!==k;$('at-'+q).setAttribute('aria-selected',q===k)}$('adjr').hidden=k==='cal'||k==='file';$('adjd').scrollTop=0;paintAdj()};
+for(const k in AT)$('at-'+k).onclick=()=>atab(k);
+$('adjb').onclick=()=>{D=sane(cfg);Dwx=wx;calRes=null;$('adjm').textContent='';dlg.showModal();atab(at)};
+const closeAdj=()=>{calStop=true;dlg.close();if(S&&!S.done&&!running)run();else{dirty=true;panels()}};
+$('adjx').onclick=closeAdj;dlg.addEventListener('cancel',e=>{e.preventDefault();closeAdj()});
+$('adja').onclick=()=>{if(calOn)return;const crop=cfg.crop;cfg=sane(D);ppSets[cfg.crop]={...cfg.pp};wx=Dwx;if(crop!==cfg.crop){prev=null;S=null}dlg.close();sync();run()};
+$('adjr').onclick=()=>{if(at==='plant')D.pp={};else if(at==='irr'){for(const k of['is','ie','ifw','im','iv','irr','s1','s2','s3','tr','rf','fd','i0','ic','t0','aw'])D[k]=MG0[k];D.ev=[]}else{for(const k of['nm','N','n0','nmn','nw'])D[k]=MG0[k];D.na=nplan(D.crop,D.age)}paintAdj()};
+function paintAdj(){({plant:aPlant,irr:aIrr,nit:aNit,cal:aCal,file:()=>{$('pf-msg').textContent=''}})[at]()}
+/* number box bound to the draft; typed values are kept as they are and brought into range on leaving the box */
+const fld=(k,label,unit,step='any')=>`<label class="one">${label}${unit?` (${unit})`:''}<input type="number" id="f-${k}" inputmode="decimal" step="${step}" min="${MGB[k][0]}" max="${MGB[k][1]}" value="${D[k]??''}"></label>`;
+const bindF=(ks,after)=>{for(const k of ks){const e=$('f-'+k);if(!e)continue;e.oninput=()=>{const v=num(e.value);if(v!=null&&v>=MGB[k][0]&&v<=MGB[k][1])D[k]=v};e.onchange=()=>{const v=num(e.value);D[k]=v==null?MG0[k]:clamp(v,MGB[k][0],MGB[k][1]);if(k==='iv'||k==='i0')D[k]=Math.round(D[k]);e.value=D[k]??'';after&&after()}}};
+const selb=(id,label,o,v)=>`<label class="one">${label}<select id="${id}">${Object.entries(o).map(([k,q])=>`<option value="${k}"${k===v?' selected':''}>${q.name}</option>`).join('')}</select></label>`;
+
+function aPlant(){const c=CROPS[D.crop];let g='',h=`<p class="note">Values for ${c.name.toLowerCase()}. Tap a default to restore it. The starting values are literature-style and not calibrated.${c.tree?' Rooting depth is the mature value; younger trees use less.':''}</p>`;
+  for(const a of PARS){const[k,n,u,lo,hi,st,dc,gr]=a;if(!parOK(D.crop,k)||k==='bp'&&!c.branch)continue;if(gr!==g){h+=`<h3>${gr}</h3>`;g=gr}const d=parDef(D.crop,k),v=D.pp[k]??d;
+    h+=`<div class="pr${k in D.pp?' ch':''}" id="r-${k}"><label for="p-${k}">${n}<small>${u?u+', ':''}${lo} to ${hi}</small></label><input type="number" id="p-${k}" inputmode="decimal" min="${lo}" max="${hi}" step="${st}" value="${+(+v).toFixed(dc+2)}"><button class="def" id="d-${k}">default ${f1(d,dc)}</button></div>`}
+  $('a-plant').innerHTML=h;
+  for(const a of PARS){const k=a[0],e=$('p-'+k);if(!e)continue;const d=parDef(D.crop,k),set=v=>{if(Math.abs(v-d)<1e-6)delete D.pp[k];else D.pp[k]=v;$('r-'+k).className='pr'+(k in D.pp?' ch':'')};
+    e.oninput=()=>{const v=num(e.value);if(v!=null&&v>=a[3]&&v<=a[4])set(v)};e.onchange=()=>{const v=num(e.value);const w=v==null?d:clamp(k==='n'?Math.round(v):v,a[3],a[4]);e.value=w;set(w);const t=D.pp.TTmat??parDef(D.crop,'TTmat'),f=D.pp.TTfl??parDef(D.crop,'TTfl');$('adjm').textContent=!c.tree&&t<f+150?'Maturity must come at least 150 °C days after flowering; the model will use that minimum.':''};
+    $('d-'+k).onclick=()=>{delete D.pp[k];aPlant()}}}
+
+const dapOf=s=>{const q=/(\d{4})-(\d\d?)-(\d\d?)/.exec(s);if(!q)return num(s);const d=(dateDoy(`2026-${q[2]}-${q[3]}`)-D.doy+365)%365;return d>=360?d-365:d};
+function aIrr(){const tr=!!CROPS[D.crop].tree,m=D.im,on=m!=='none',h=$('a-irr'),soil=SOILS[D.soil];
+  h.innerHTML=selb('f-im','When to irrigate',IMODE,m)+(on?`<h3>System</h3>${selb('f-is','Irrigation system',IRR,D.is)}<div class="two">${fld('ie','Application efficiency','%')}${fld('ifw','Soil surface wetted','%')}</div><p class="note">Choosing a system fills in typical values. FAO gives about 60% efficiency for surface, 75% for sprinkler and 90% for drip. Replace them with your own if you have measured them.</p><h3>Schedule</h3>`:'')+
+   (m==='replace'?`<div class="two">${fld('irr','Share of crop water use replaced','%')}${fld('iv','Days between irrigations','')}</div>`:m==='trigger'?`<div class="two">${fld('tr','Irrigate when this much available water is used','%')}${fld('rf','Share of the deficit refilled','%')}</div>`:m==='fixed'?`<div class="two">${fld('fd','Water applied each time','mm')}${fld('iv','Days between irrigations','')}</div>`:m==='custom'?`<label>Your irrigations, one per line: date or day after planting, then mm applied<textarea id="f-ev" rows="8" placeholder="2026-05-10, 25&#10;20, 30">${D.ev.map(e=>e[0]+', '+e[1]).join('\n')}</textarea></label><p class="note" id="evn"></p>`:'')+
+   (on&&m!=='custom'?`<div class="two">${fld('i0','First irrigation allowed','days after planting')}${fld('ic','Stop irrigating at','% of the way to maturity')}</div><h3>Deficit by growth stage</h3><p class="note">Share of the schedule above that is applied in each stage. 100 in all three means no planned deficit.</p><div class="two">${fld('s1',tr?'Bloom to late kernel fill':'Before flowering','%')}${fld('s2',tr?'Around hull split':'Flowering and early set','%')}${fld('s3',tr?'Pre-harvest and after':'Filling and ripening','%')}</div>`:'')+
+   `<h3>Soil water</h3><div class="two">${fld('t0','Available water at planting','% full')}${fld('aw',`Water held by the soil; blank uses ${soil.name.toLowerCase()}, ${soil.aw}`,'mm per m')}</div>`;
+  $('f-im').onchange=e=>{D.im=e.target.value;aIrr()};if(on)$('f-is').onchange=e=>{const q=IRR[D.is=e.target.value];D.ie=q.Ea;D.ifw=q.fw;D.iv=q.iv;aIrr()};bindF(Object.keys(MGB));
+  if(m==='custom'){const t=$('f-ev'),go=()=>{const L=t.value.split('\n').filter(x=>x.trim());let bad=0;D.ev=[];for(const l of L){const a=l.split(/[,;\t]+|\s+/).filter(Boolean),d=dapOf(a[0]||''),v=num(a[1]);if(d==null||d<0||d>259||!(v>0)||v>400)bad++;else D.ev.push([Math.round(d),v])}D.ev.sort((a,b)=>a[0]-b[0]);$('evn').textContent=`${D.ev.length} irrigations, ${f1(D.ev.reduce((a,b)=>a+b[1],0),0)} mm in total.${bad?` ${bad} line${bad>1?'s':''} could not be read and will be skipped.`:''}`};t.oninput=go;go()}}
+
+function aNit(){const b=D.nm==='budget',h=$('a-nit'),tot=()=>D.na.reduce((a,q)=>a+q[3],0);
+  h.innerHTML=selb('f-nm','Nitrogen method',NMODE,D.nm)+(!b?`${fld('N','Nitrogen supply','% of crop need')}<p class="note">Holds crop nitrogen status constant through the season. Use the nitrogen budget to set fertilizer rates and dates.</p>`:
+   `<h3>Fertilizer</h3><div id="nl"></div><div class="row"><button id="na-add">Add an application</button></div><p class="note" id="nt"></p><h3>Other supply</h3><div class="two">${fld('n0','Mineral N in the root zone at planting','kg/ha')}${fld('nmn','Release from organic matter at 20 °C','kg/ha per day')}${fld('nw','Nitrate-N in irrigation water','mg/L')}</div><p class="note">Each day the crop takes up what it needs to stay at its critical nitrogen concentration, if the soil has it. Shortage slows leaf growth and photosynthesis. Water draining below the roots leaches nitrate. Assumed losses to the air: 15% when broadcast on the surface, 5% when banded or incorporated, 2% with fertigation.${D.crop==='soybean'?' Soybean covers most of any shortage by fixing nitrogen.':''}</p>`);
+  $('f-nm').onchange=e=>{D.nm=e.target.value;aNit()};bindF(['N','n0','nmn','nw']);if(!b)return;
+  const note=()=>{$('nt').textContent=D.na.length?`Total ${f1(tot(),0)} kg N/ha. The starting plan is an example, not a recommendation.`:'No fertilizer applied.'};
+  $('nl').innerHTML=D.na.map((a,i)=>`<div class="na"><label>Method<select id="n${i}-0">${Object.entries(NMETH).map(([k,q])=>`<option value="${k}"${k===a[0]?' selected':''}>${q.name}</option>`).join('')}</select></label><label>${a[0]==='fert'?'From day':'Day'}<input type="number" id="n${i}-1" min="0" max="259" value="${a[1]}"></label><label${a[0]==='fert'?'':' style="visibility:hidden"'}>To day<input type="number" id="n${i}-2" min="0" max="259" value="${a[2]}"></label><label>kg N/ha<input type="number" id="n${i}-3" min="0" max="600" step="any" value="${a[3]}"></label><button id="n${i}-x" aria-label="Remove application ${i+1}">✕</button></div>`).join('');
+  D.na.forEach((a,i)=>{$(`n${i}-0`).onchange=e=>{a[0]=e.target.value;if(a[2]<a[1])a[2]=a[1];aNit()};for(const j of[1,2,3]){const e=$(`n${i}-${j}`),mx=j===3?600:259;e.oninput=()=>{const v=num(e.value);if(v!=null)a[j]=clamp(j<3?Math.round(v):v,0,mx);if(a[0]!=='fert')a[2]=a[1];note()};e.onchange=()=>{e.value=a[j]}}$(`n${i}-x`).onclick=()=>{D.na.splice(i,1);aNit()}});
+  $('na-add').onclick=()=>{D.na.push(['band',30,30,50]);aNit()};note()}
+
+/* ---- measured data ---- */
+const OBS={lai:['Leaf area index','m²/m²',d=>d.LAI,2],height_m:['Plant height','m',d=>d.H,2],biomass_t_ha:['Dry matter above ground','t/ha',d=>d.bio/100,1],fruit_t_ha:['Fruit or ear dry matter','t/ha',d=>d.dm.fruit/100,1],yield_t_ha:['Yield','t/ha',d=>d.yield,1],et_mm:['Daily ET','mm/day',d=>d.T+d.Es,1],cum_et_mm:['Season ET','mm',d=>d.cumET,0],soil_water_pct:['Soil water','% of available',d=>(1-d.Dr/d.TAW)*100,0],n_uptake_kg_ha:['Crop nitrogen','kg/ha',d=>d.N?d.N.crop:null,0]};
+const END=['yield_t_ha','biomass_t_ha','fruit_t_ha','cum_et_mm','n_uptake_kg_ha'];
+function saneSlot(q){if(!q||!Array.isArray(q.obs)||!q.sc)return null;const obs=q.obs.filter(o=>o&&OBS[o.k]&&isFinite(o.x)&&isFinite(o.v)&&o.v!==null).slice(0,3000).map(o=>({k:o.k,x:clamp(Math.round(o.x),0,259),v:+o.v}));const sc=sane({...q.sc,pp:{}});delete sc.pp;return obs.length?{name:String(q.name||'data').slice(0,80),obs,sc,wx:q.wx?saneWx(q.wx):null}:null}
+function parseObs(t){const L=t.split(/\r?\n/).filter(x=>x.trim()),sp=l=>l.split(/[,;\t]/).map(x=>x.trim().replace(/^"|"$/g,''));if(L.length<2)return{err:'The file needs a heading row and at least one row of data.'};
+  const H=sp(L[0]).map(x=>x.toLowerCase().replace(/[\s()/]+/g,'_').replace(/_+$/,'')),ix=H.findIndex(h=>/^(date|day|dap|dat)/.test(h)),cols=H.map((h,i)=>[Object.keys(OBS).find(k=>k===h||h===k.replace(/_(t_ha|m|mm|pct|kg_ha)$/,'')),i]).filter(a=>a[0]);
+  if(ix<0)return{err:'No date or day column was found.'};if(!cols.length)return{err:'No known measurement column was found. Use the names listed above.'};const obs=[];let bad=0;
+  for(const l of L.slice(1)){const a=sp(l),d=dapOf(a[ix]||'');if(d==null||d<0||d>259){bad++;continue}for(const[k,i]of cols){const v=a[i]===''||a[i]==null?null:num(a[i]);if(v!=null)obs.push({k,x:Math.round(d),v})}}
+  return obs.length?{obs,bad}:{err:'No values could be read. Check the dates and numbers.'}}
+/* simulated values that go with the measurements; end-of-season amounts use the last day if measured later */
+function pairs(s,obs){const n=s.days.length,o=[];for(const q of obs){let x=q.x;if(x>=n){if(!END.includes(q.k))continue;x=n-1}const v=OBS[q.k][2](s.days[x]);if(v!=null&&isFinite(v))o.push({k:q.k,o:q.v,s:v,x:q.x})}return o}
+function stats(P){const n=P.length,mo=P.reduce((a,p)=>a+p.o,0)/n,ms=P.reduce((a,p)=>a+p.s,0)/n;let se=0,so=0,ss=0,c=0,w=0;for(const p of P){se+=(p.s-p.o)**2;so+=(p.o-mo)**2;ss+=(p.s-ms)**2;c+=(p.o-mo)*(p.s-ms);w+=(Math.abs(p.s-mo)+Math.abs(p.o-mo))**2}const r=Math.sqrt(se/n);return{n,mo,ms,bias:ms-mo,rmse:r,nr:mo?r/Math.abs(mo)*100:null,r2:n>2&&so>0&&ss>0?c*c/so/ss:null,ef:n>2&&so>0?1-se/so:null,d:n>2&&w>0?1-se/w:null}}
+/* a run shows measured points only if its setup is the one they were stored with */
+const scKey=c=>{const q=sane({...c,pp:{}});for(const k of['pp','fw','fl','seed'])delete q[k];return JSON.stringify(q)};
+function measured(s,k){const o=[];for(const q of['cal','val']){const z=slots[q];if(z&&scKey(z.sc)===scKey(s.cfg)&&JSON.stringify(z.wx)===JSON.stringify(wx)){const p=z.obs.filter(a=>a.k===k);if(p.length)o.push({x:p.map(a=>a.x),v:p.map(a=>a.v)})}}return o}
+
+/* ---- model runs without the 3D picture ---- */
+async function sim(c,w,tick){const f=fullCfg(c,w),s=new Season(f,tracer(f));let t=performance.now();while(!s.done){s.step();const n=s.days.length;if(n>1)s.days[n-2].geom=null;if(performance.now()-t>45){tick&&tick(n);await wait();t=performance.now();if(calStop)throw Error('stopped')}}s.days[s.days.length-1].geom=null;return s}
+async function busy(f){if(calOn)return;calOn=true;calStop=false;token++;playing=false;$('play').textContent='Play';running=true;$('msg').textContent='';$('adja').disabled=true;for(const b of document.querySelectorAll('#a-cal button'))if(b.id!=='cal-stop')b.disabled=true;
+  try{await f()}catch(e){if(e.message!=='stopped'){console.error(e);$('adjm').textContent='The run failed: '+e.message}}
+  calOn=false;running=false;$('adja').disabled=false;if(dlg.open)aCal();else if(S&&!S.done)run()}
+const slotCfg=(z,pp)=>({...z.sc,pp});
+async function fit(q,tick){const z=slots[q];if(!z)return;if(z.sc.crop!==D.crop){$('adjm').textContent=`The ${q==='cal'?'calibration':'validation'} data are for ${CROPS[z.sc.crop].name.toLowerCase()}, but this window shows ${CROPS[D.crop].name.toLowerCase()}.`;return}const s=await sim(slotCfg(z,D.pp),z.wx,tick);fits[q]={P:pairs(s,z.obs),pp:JSON.stringify(D.pp),miss:z.obs.length}}
+const CALP0=['phyl','TTbl','TTlo','TThar','cl','TTfl','TTmat','ls','il','life','Vc','g1','LMA','fr0','fFmax','yf','Zr','p','Tb'];const calKeys=()=>CALP0.filter(k=>parOK(D.crop,k));let calP=null,calV=null,calN=30;
+const SLOTN={cal:'Calibration data',val:'Validation data'};
+function aCal(){const CALP=calKeys(),h=$('cal-slots');if(calP)calP=calP.filter(k=>CALP.includes(k));
+  h.innerHTML=['cal','val'].map(q=>{const z=slots[q];return`<div class="slot"><b>${SLOTN[q]}</b><p class="note" id="sm-${q}">${z?`${esc(z.name)}: ${z.obs.length} values of ${[...new Set(z.obs.map(o=>o.k))].map(k=>OBS[k][0].toLowerCase()).join(', ')}. Setup: ${CROPS[z.sc.crop].name.toLowerCase()}, ${SITES[z.sc.site].name}${z.wx?' with your weather file':''}, ${CROPS[z.sc.crop].tree?'season from':'planted'} ${nice(z.sc.doy)}. ${describe({...z.sc,pp:{}}).replace('Plant: default values. ','')}`:'None loaded.'}</p><input type="file" id="sf-${q}" accept=".csv,.txt,text/csv" aria-label="${SLOTN[q]} file"><details><summary>Paste values instead</summary><textarea id="st-${q}" rows="5" aria-label="${SLOTN[q]} text" placeholder="day,lai,biomass_t_ha&#10;30,0.8,0.6"></textarea><button id="sp-${q}">Load pasted values</button></details>${z?`<div class="row"><button id="sc-${q}">Check fit</button><button id="sl-${q}">Use its setup</button><button id="sx-${q}">Remove</button></div>`:''}</div>`}).join('');
+  for(const q of['cal','val']){const z=slots[q],load=(t,name)=>{const r=parseObs(t);if(r.err){$('sm-'+q).textContent=r.err+' Nothing was loaded.';return}const sc=sane({...D,pp:{}});delete sc.pp;slots[q]={name,obs:r.obs,sc,wx:Dwx};fits[q]=null;calV=null;keepState();aCal();if(r.bad)$('sm-'+q).textContent+=` ${r.bad} row${r.bad>1?'s':''} had no usable date and were skipped.`};
+    $('sf-'+q).onchange=async e=>{const f=e.target.files[0];if(f)load(await f.text(),f.name)};$('sp-'+q).onclick=()=>load($('st-'+q).value,'Pasted values');if(!z)continue;
+    $('sc-'+q).onclick=()=>busy(()=>fit(q,n=>{$('sm-'+q).textContent=`Running the model: day ${n}`}));$('sx-'+q).onclick=()=>{slots[q]=null;fits[q]=null;calRes=null;keepState();aCal()};
+    $('sl-'+q).onclick=()=>{const pp=D.crop===z.sc.crop?D.pp:(ppSets[z.sc.crop]||{});D=sane({...z.sc,pp});Dwx=z.wx;$('adjm').textContent='Setup loaded. Apply and run to see the measured points on the Season charts.'}}
+  /* automatic calibration */
+  const z=slots.cal,A=$('cal-auto');if(!z)A.innerHTML='<p class="note">Load calibration data first.</p>';else{const ks=[...new Set(z.obs.map(o=>o.k))];if(!calV||calV.some(k=>!ks.includes(k)))calV=ks.slice();if(!calP){calP=[];if(ks.includes('lai'))calP.push('ls');if(ks.includes('height_m'))calP.push('il');if(ks.includes('biomass_t_ha')||!ks.includes('lai'))calP.push('Vc');if(ks.includes('yield_t_ha')||ks.includes('fruit_t_ha'))calP.push(CROPS[D.crop].tree?'cl':'fFmax');calP=calP.filter(k=>CALP.includes(k))}
+    A.innerHTML=`<p class="note">The model is run again and again while the ticked parameters are changed to bring it closer to the calibration data. Choose few: two or three that your data can really inform. Each parameter stays within 50 to 160% of its default.</p><b>Parameters to adjust</b><div class="ck">${CALP.map(k=>`<label><input type="checkbox" id="cp-${k}"${calP.includes(k)?' checked':''}>${PAR[k][1].replace(/ \(.*/,'')}</label>`).join('')}</div><b>Fit to</b><div class="ck">${ks.map(k=>`<label><input type="checkbox" id="cv-${k}"${calV.includes(k)?' checked':''}>${OBS[k][0]}</label>`).join('')}</div><label class="one">Largest number of model runs<input type="number" id="cn" min="5" max="200" value="${calN}"></label><div class="row"><button class="pri" id="cal-go">Start calibration</button><button id="cal-stop">Stop</button></div><p class="note" id="cal-msg" role="status"></p><div id="cal-res"></div>`;
+    for(const k of CALP)$('cp-'+k).onchange=e=>{calP=CALP.filter(q=>q===k?e.target.checked:calP.includes(q))};for(const k of ks)$('cv-'+k).onchange=e=>{calV=ks.filter(q=>q===k?e.target.checked:calV.includes(q))};$('cn').onchange=e=>{calN=clamp(Math.round(num(e.target.value)||30),5,200);e.target.value=calN};
+    $('cal-stop').disabled=!calOn;$('cal-stop').onclick=()=>{calStop=true};$('cal-go').onclick=()=>{const n=z.obs.filter(o=>calV.includes(o.k)).length;if(z.sc.crop!==D.crop)$('cal-msg').textContent='The calibration data are for another crop. Press "Use its setup" first.';else if(!calP.length||!calV.length)$('cal-msg').textContent='Tick at least one parameter and one measurement.';else if(n<calP.length)$('cal-msg').textContent=`${n} measured value${n>1?'s':''} cannot settle ${calP.length} parameters. Tick fewer parameters.`;else busy(calibrate)};
+    if(calRes)showRes()}
+  fitView()}
+/* damped least squares (Levenberg-Marquardt) with finite differences; every variable carries equal weight */
+async function calibrate(){const z=slots.cal,ks=calP.slice(),vs=calV.slice(),obs=z.obs.filter(o=>vs.includes(o.k)),mean={},cnt={};for(const o of obs){mean[o.k]=(mean[o.k]||0)+Math.abs(o.v);cnt[o.k]=(cnt[o.k]||0)+1}
+  const B=ks.map(k=>{const d=parDef(D.crop,k),a=PAR[k];return[Math.max(a[3],d*.5),Math.min(a[4],d*1.6)]}),X0=ks.map((k,i)=>clamp(((D.pp[k]??parDef(D.crop,k))-B[i][0])/(B[i][1]-B[i][0]),0,1)),val=x=>{const p={...D.pp};ks.forEach((k,i)=>{p[k]=B[i][0]+x[i]*(B[i][1]-B[i][0])});return p};
+  let runs=0,per=0,best=null;const msg=t=>{const m=$('cal-msg');if(m)m.textContent=t};$('cal-stop').disabled=false;
+  const ev=async x=>{const t=performance.now(),s=await sim(slotCfg(z,val(x)),z.wx,n=>msg(`Run ${runs+1} of up to ${calN}, day ${n}.${best?` Best average error so far ${f1(Math.sqrt(best.c/vs.length)*100,1)}%.`:''}${per?` About ${Math.ceil(per*(calN-runs)/60)} min left at most.`:''}`));runs++;per=(performance.now()-t)/1000;
+    const r=[];for(const o of obs){let i=o.x;const n=s.days.length;if(i>=n)i=n-1;const v=OBS[o.k][2](s.days[i]);r.push(((v??0)-o.v)/(mean[o.k]/cnt[o.k]||1)/Math.sqrt(cnt[o.k]))}const c=r.reduce((a,b)=>a+b*b,0),e={x:x.slice(),r,c,P:pairs(s,z.obs)};if(!best||c<best.c)best=e;return e};
+  let why='';try{let e=await ev(X0);const first=e;calRes={first};let lam=.03;
+    while(runs+ks.length+1<=calN){const J=[];for(let i=0;i<ks.length;i++){const h=e.x[i]>.9?-.06:.06,x=e.x.slice();x[i]+=h;const q=await ev(x);J.push(q.r.map((v,j)=>(v-e.r[j])/h))}
+      let ok=false,gain=0;for(let t=0;t<4&&runs<calN;t++){const n=ks.length,M=J.map((a,i)=>J.map((b,j)=>a.reduce((s,v,k)=>s+v*b[k],0)+(i===j?lam*(a.reduce((s,v)=>s+v*v,0)+1e-6):0))),g=J.map(a=>-a.reduce((s,v,k)=>s+v*e.r[k],0));
+        for(let i=0;i<n;i++){for(let j=i+1;j<n;j++){const f=M[j][i]/M[i][i];for(let k=i;k<n;k++)M[j][k]-=f*M[i][k];g[j]-=f*g[i]}}const d=new Array(n).fill(0);for(let i=n-1;i>=0;i--){let s=g[i];for(let k=i+1;k<n;k++)s-=M[i][k]*d[k];d[i]=s/M[i][i]}
+        const x=e.x.map((v,i)=>clamp(v+clamp(d[i],-.35,.35),0,1)),q=await ev(x);if(q.c<e.c){gain=1-q.c/e.c;e=q;lam=Math.max(1e-4,lam/4);ok=true;break}lam=lam*6+.01}
+      if(best.c<e.c){gain=Math.max(gain,1-best.c/e.c);e=best;ok=true}if(!ok||gain<.01||Math.sqrt(e.c/vs.length)<.003){why=Math.sqrt(e.c/vs.length)<.003?'The fit is as close as it can usefully get.':'Further changes no longer improved the fit.';break}}
+    if(!why)why='It reached the largest number of runs, so more runs may still improve it.'}catch(x){if(x.message!=='stopped')throw x;why='Stopped early; this is the best fit so far.'}
+  calStop=false;if(!best||!calRes){calRes=null;return}const pp=val(best.x);for(const k of ks)pp[k]=+clamp(pp[k],PAR[k][3],PAR[k][4]).toFixed(PAR[k][6]+1);calRes={...calRes,best,pp,ks,vs,runs,why,B,old:clone(D.pp),crop:D.crop}}
+function showRes(){const c=calRes,h=$('cal-res');if(!c.best||!h)return;const er=e=>Math.sqrt(e.c/c.vs.length)*100,edge=c.ks.filter((k,i)=>c.best.x[i]<.01||c.best.x[i]>.99);
+  h.innerHTML=`<p>${c.why} ${c.runs} runs. Average error went from ${f1(er(c.first),1)}% to <b>${f1(er(c.best),1)}%</b> of the measured mean.</p><div class="scroll"><table><tr><th>Parameter</th><th>Before</th><th>After</th></tr>${c.ks.map(k=>`<tr><td>${PAR[k][1]}${PAR[k][2]?', '+PAR[k][2]:''}</td><td>${f1(c.old[k]??parDef(c.crop,k),PAR[k][6])}</td><td>${f1(c.pp[k],PAR[k][6]+1)}</td></tr>`).join('')}</table></div>${edge.length?`<p class="note">${edge.map(k=>PAR[k][1]).join(' and ')} stopped at the edge of the allowed range. That usually means another parameter or the setup is wrong, so check before using it.</p>`:''}<div class="row"><button class="pri" id="cal-use">Use these values</button><button id="cal-no">Discard</button></div>`;
+  $('cal-use').onclick=()=>{D.pp=sane({crop:D.crop,pp:c.pp}).pp;fits.cal={P:c.best.P,pp:JSON.stringify(D.pp),miss:slots.cal.obs.length};fits.val=null;calRes=null;aCal();$('adjm').textContent='New values are in the Plant tab. Check the fit on the validation data, then Apply and run.'};$('cal-no').onclick=()=>{calRes=null;aCal()}}
+function fitView(){const h=$('cal-fit'),F=['cal','val'].filter(q=>fits[q]&&slots[q]);if(!F.length){h.innerHTML='<p class="note">Press "Check fit" on a dataset to compare the model with it.</p>';return}
+  const old=F.some(q=>fits[q].pp!==JSON.stringify(D.pp)),ks=Object.keys(OBS).filter(k=>F.some(q=>fits[q].P.some(p=>p.k===k)));if(!ks.length){h.innerHTML='<p class="note">No measurement falls inside the simulated season.</p>';return}if(!ks.includes(fitVar))fitVar=ks[0];
+  const n2=(x,d)=>f1(x,d),R=[];for(const q of F)for(const k of ks){const P=fits[q].P.filter(p=>p.k===k);if(!P.length)continue;const s=stats(P),d=OBS[k][3];R.push(`<tr><td>${q==='cal'?'Cal.':'Val.'} ${OBS[k][0]}, ${OBS[k][1]}</td><td>${s.n}</td><td>${n2(s.mo,d)}</td><td>${n2(s.ms,d)}</td><td>${n2(s.rmse,d+1)}</td><td>${n2(s.nr,0)}%</td><td>${n2(s.r2,2)}</td><td>${n2(s.ef,2)}</td><td>${n2(s.d,2)}</td></tr>`)}
+  h.innerHTML=`${old?'<p class="note">The plant parameters changed since this check. Check the fit again.</p>':''}<div class="scroll"><table style="min-width:620px"><tr><th></th><th>n</th><th>Measured mean</th><th>Model mean</th><th>RMSE</th><th>nRMSE</th><th>R²</th><th>EF</th><th>d</th></tr>${R.join('')}</table></div><p class="note">nRMSE is the error as a share of the measured mean. EF is Nash–Sutcliffe efficiency: 1 is perfect, and below 0 the measured mean would predict better than the model. d is Willmott's index. R², EF and d need at least three values.</p><label class="one">Plot<select id="fv">${ks.map(k=>`<option value="${k}"${k===fitVar?' selected':''}>${OBS[k][0]}</option>`).join('')}</select></label><figure><figcaption><strong>Measured (across) against model (up), ${OBS[fitVar][1]}</strong><span><i style="border-color:var(--grn)"></i>Calibration</span><span><i style="border-color:var(--red)"></i>Validation</span></figcaption><svg id="fsv" role="img" aria-label="Measured against modelled values with the one to one line" style="height:260px"></svg></figure><div class="row"><button id="fx">Save comparison as CSV</button></div>`;
+  $('fv').onchange=e=>{fitVar=e.target.value;fitView()};$('fx').onclick=()=>save('phytomer3d_fit.csv','dataset,variable,day,measured,modelled\n'+F.flatMap(q=>fits[q].P.map(p=>[q==='cal'?'calibration':'validation',p.k,p.x,p.o,p.s.toFixed(4)].join())).join('\n'),'text/csv','adjm');
+  const v=$('fsv'),W=v.clientWidth||340,H=260,l=44,b=24,pts=F.flatMap(q=>fits[q].P.filter(p=>p.k===fitVar).map(p=>[p.o,p.s,q])),mx=Math.max(1e-6,...pts.flatMap(p=>[p[0],p[1]]))*1.06,st=(()=>{const q=mx/4,p=10**Math.floor(Math.log10(q)),m=q/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p})(),X=a=>l+a/mx*(W-l-8),Y=a=>H-b-a/mx*(H-b-8);let g='';for(let a=0;a<=mx;a+=st)g+=`<line x1="${l}" x2="${W-8}" y1="${Y(a)}" y2="${Y(a)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(a)+4}" text-anchor="end">${+a.toFixed(3)}</text><text x="${X(a)}" y="${H-5}" text-anchor="middle">${+a.toFixed(3)}</text>`;
+  g+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(mx)}" y2="${Y(mx)}" stroke="var(--mut)" stroke-dasharray="5 4"/>`+pts.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5" fill="${p[2]==='cal'?'var(--grn)':'var(--red)'}" stroke="var(--bg)" stroke-width="1.5"/>`).join('');v.setAttribute('viewBox',`0 0 ${W} ${H}`);v.innerHTML=g}
+$('cal-tpl').onclick=()=>save('phytomer3d_measurements_template.csv','date,lai,height_m,biomass_t_ha,fruit_t_ha,yield_t_ha,et_mm,cum_et_mm,soil_water_pct,n_uptake_kg_ha\n'+[20,40,60,80].map(d=>doyDate((D.doy-1+d)%365+1)+',,,,,,,,,').join('\n'),'text/csv','adjm');
+
+/* ---- parameter files ---- */
+const paramFile=()=>{const p={};for(const a of PARS)if(parOK(D.crop,a[0])&&(a[0]!=='bp'||CROPS[D.crop].branch))p[a[0]]=+(D.pp[a[0]]??parDef(D.crop,a[0])).toFixed(4);const{pp,...setup}=sane(D);return JSON.stringify({app:'Phytomer 3D',format:1,saved:new Date().toISOString(),crop:D.crop,plant:p,plant_labels:Object.fromEntries(Object.keys(p).map(k=>[k,PAR[k][1]+(PAR[k][2]?', '+PAR[k][2]:'')])),setup,weather:Dwx,measured:slots},null,1)};
+$('pf-save').onclick=()=>save(`phytomer3d_${D.crop}_parameters.json`,paramFile(),'application/json','pf-msg');
+$('pf-copy').onclick=async()=>{try{await navigator.clipboard.writeText(paramFile());$('pf-msg').textContent='Copied.'}catch(e){$('pf-text').value=paramFile();$('pf-text').select();$('pf-msg').textContent='Copying was blocked, so the text is in the box for you to copy.'}};
+function loadParams(t){const m=$('pf-msg');let o;try{o=JSON.parse(t)}catch(e){m.textContent='This is not a readable parameter file. Nothing was changed.';return}
+  if(!o||typeof o!=='object'||!CROPS[o.crop]||!o.plant||typeof o.plant!=='object'){m.textContent='This file has no crop or plant parameters from this tool. Nothing was changed.';return}
+  const s=o.setup&&typeof o.setup==='object'?o.setup:{crop:o.crop};D=sane({...s,crop:o.crop,pp:o.plant});Dwx=o.weather?saneWx(o.weather):null;let k=0;if(o.measured)for(const q of['cal','val']){const z=saneSlot(o.measured[q]);if(z){slots[q]=z;fits[q]=null;k++}}calP=calV=calRes=null;keepState();
+  const off=PARS.filter(a=>{const v=num(o.plant[a[0]]??'');return v!=null&&(v<a[3]||v>a[4])}).map(a=>a[1]);m.textContent=`Loaded ${CROPS[o.crop].name.toLowerCase()}. ${describe(D)}${k?` ${k} measured dataset${k>1?'s':''} loaded.`:''}${off.length?` Brought back into range: ${off.join(', ')}.`:''} Press Apply and run to use it.`}
+$('pf-load').onclick=()=>loadParams($('pf-text').value);$('pf-file').onchange=async e=>{const f=e.target.files[0];if(f)loadParams(await f.text());e.target.value=''};
+
+restore();if(!G)$('msg').textContent='This page needs WebGL 2, which this browser did not provide. '+gerr;else{/* wait until the lock screen is opened */const H=document.documentElement,start=()=>{requestAnimationFrame(loop);run()};if(H.classList.contains('lock-on')){const mo=new MutationObserver(()=>{if(!H.classList.contains('lock-on')){mo.disconnect();start()}});mo.observe(H,{attributes:true,attributeFilter:['class']})}else start()}
 }
 
 </script><!-- ===== LOCK SCREEN (add-lock-code skill) ===== -->
@@ -680,7 +963,7 @@ defaults('tomato');if(!G)$('msg').textContent='This page needs WebGL 2, which th
 <script id="lockScript">
 (function(){
   /* ---- configuration (hashes only; the codes themselves are never stored in the file) ---- */
-  var SALT='56b34c1843e3', USER_HASH='8eafe73943d6c0c8a926f469f0be46593ce09f27e271075bfc83426a049a34b4', ADMIN_HASH='621c46b55e0b8708edc3c32f418987d301ebd795fdc966f632c9648971f1560a';
+  var SALT='b63e0babb89d', USER_HASH='ff330ee3ea03b1e3d4038437f761bcb3e13878d21e4c0cc58b53d4fb78db1e3d', ADMIN_HASH='3e0504fc27bf8cbc299a1c7d9a1c89d66ed06d433e3e5b3ca8e64d15c042d1bc';
   var KEY_USER='lock.userHash.v1:'+SALT, KEY_SESSION='lock.unlocked.v1:'+SALT, REMEMBER_SESSION=true;
   var root=document.documentElement, $=function(id){return document.getElementById(id);};
   function store(kind,k,v){ try{ var s=kind==='local'?localStorage:sessionStorage; if(v===undefined) return s.getItem(k); if(v===null) s.removeItem(k); else s.setItem(k,v); }catch(e){} return null; }
